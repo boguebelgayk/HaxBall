@@ -68,6 +68,15 @@ button.esc{outline:3px solid #ffb300}
 </style>
 </head>
 <body>
+<div id="kmodal" hidden>
+  <div class="kbox">
+    <h2>Controles</h2>
+    <p>Clique numa tecla, depois aperte a nova. Esc cancela e Backspace limpa. Cada ação aceita duas teclas.</p>
+    <div id="ktab"></div>
+    <label class="krow"><span>Volume do som</span><input type="range" id="vol" min="0" max="100" step="5" value="50"></label>
+    <div class="bar"><button id="kres">Restaurar padrão</button><button id="kclose">Fechar</button></div>
+  </div>
+</div>
 <section id="menu">
   <h1>⚽ Futebol de botão</h1>
   <p class="sub">Estilo Haxball, direto no navegador</p>
@@ -91,15 +100,6 @@ button.esc{outline:3px solid #ffb300}
   </div>
 </section>
 <div id="game" hidden>
-<div id="kmodal" hidden>
-  <div class="kbox">
-    <h2>Controles</h2>
-    <p>Clique numa tecla, depois aperte a nova. Esc cancela e Backspace limpa. Cada ação aceita duas teclas.</p>
-    <div id="ktab"></div>
-    <label class="krow"><span>Volume do som</span><input type="range" id="vol" min="0" max="100" step="5" value="50"></label>
-    <div class="bar"><button id="kres">Restaurar padrão</button><button id="kclose">Fechar</button></div>
-  </div>
-</div>
 <div id="lobby" hidden>
   <h2 id="lbt"></h2>
   <div id="lcols" class="cols">
@@ -150,6 +150,7 @@ button.esc{outline:3px solid #ffb300}
     <label>Mapa <select id="mapa"></select></label>
     <div class="bar"><button id="rolar">Novo mapa aleatório</button></div>
     <label>Jogadores por time <input type="range" id="nteam" min="1" max="8" step="1" value="1"></label>
+  <label>Completar equipes com bots <input type="checkbox" id="fill"></label>
   </details>
   <details class="grp"><summary>Movimento e chute</summary>
     <label>Velocidade do jogador <input type="range" id="acc" min="0.1" max="0.8" step="0.025" value="0.3"></label>
@@ -235,17 +236,18 @@ cv.width=W+2*M; cv.height=H+2*M;
 // ---- 2. Estado do jogo ----
 let two=false, score=[0,0], pause=0, winner=-1;
 let phase='playing', timeLeft=300, lastTick=0;
-let kicks=[0,0], lastTouch=null, goalInfo=null, TN=['Vermelho','Azul'], TC=['#e84a3d','#3d7be8'], trail=[], fx=[], lastSum=0;   // chutes por time, último a tocar na bola, gol recente, nomes e cores dos times, rastro e confete   // phase: lobby (sala), playing (jogando), ended (fim). timeLeft em segundos
-const cfg={acc:.3, kick:6.1, fric:.989, kslow:.6, hit:1.2, rnd:0, burst:7, duel:9, mins:5, slimit:0}; // valores ajustáveis pelos controles de Ajustes
+let kicks=[0,0], lastTouch=null, goalInfo=null, TN=['Vermelho','Azul'], TC=['#e84a3d','#3d7be8'], fx=[], lastSum=0;   // chutes por time, último a tocar na bola, gol recente, nomes e cores dos times, rastro e confete   // phase: lobby (sala), playing (jogando), ended (fim). timeLeft em segundos
+const cfg={acc:.3, kick:6.1, fric:.989, kslow:.6, hit:1.2, rnd:0, burst:7, duel:9, mins:5, slimit:0, fill:false}; // valores ajustáveis pelos controles de Ajustes
 const mk=(x,color,m,r)=>({x,y:H/2,vx:0,vy:0,r,m,color,cool:0,kick:false});
 const p=[]; let psz=PR, teamN=1;   // jogadores (todos os times na mesma lista)
 // cria n jogadores por time; o primeiro de cada time é o que você controla
 function build(n){
   p.length=0;
   const tm=t=>net&&net.host?net.order.filter(id=>net.team[id]===t):[];   // humanos de cada equipe
-  if(net&&net.host)n=Math.max(n,tm(0).length,tm(1).length);
-  const m=Math.ceil((n-1)/2)||1, step=Math.min(100,210/m);
-  for(let t=0;t<2;t++)for(let i=0;i<n;i++){
+  const cnt=[n,n];   // vagas por equipe: humanos primeiro; bots só completam se o líder ligar "Completar equipes com bots"
+  if(net&&net.host)for(let t=0;t<2;t++)cnt[t]=tm(t).length+(cfg.fill?Math.max(0,n-tm(t).length):0);
+  const mx=Math.max(cnt[0],cnt[1],1), m=Math.ceil((mx-1)/2)||1, step=Math.min(100,210/m);
+  for(let t=0;t<2;t++)for(let i=0;i<cnt[t];i++){
     const hx=175+(i%3)*100, hy=H/2+(i%2?1:-1)*Math.ceil(i/2)*step;
     const o=mk(t?W-hx:hx,t?'#3d7be8':'#e84a3d',3,psz);
     o.team=t; o.hx=o.x; o.hy=hy; o.y=hy;
@@ -483,9 +485,6 @@ function draw(){
     if(o.flash>0){ctx.beginPath();ctx.arc(o.x,o.y,o.r+(14-o.flash)*3,0,7);ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,'+o.flash/14+')';ctx.stroke()}
     if(o.human){ctx.beginPath();ctx.arc(o.x,o.y,3,0,7);ctx.fillStyle='#fff';ctx.fill();
       if(o.nick){ctx.font='600 12px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(o.nick,o.x,o.y-o.r-6)}}}); // ponto = humano
-  trail.push([ball.x,ball.y]); if(trail.length>14)trail.shift();   // rastro da bola quando ela está rápida
-  const lp=trail[trail.length-2], spd=lp?Math.hypot(ball.x-lp[0],ball.y-lp[1]):0;
-  if(spd>2.5)trail.forEach(([x,y],i)=>{const k=(i+1)/trail.length; ctx.beginPath(); ctx.arc(x,y,ball.r*(.35+.55*k),0,7); ctx.fillStyle='rgba(255,255,255,'+(.28*k)+')'; ctx.fill()});
   circle(ball,'#222',2);
   if(ball.flash>0){ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r+(14-ball.flash)*3,0,7);ctx.lineWidth=3;ctx.strokeStyle='rgba('+(ball.fd?'255,200,60':'255,255,255')+','+ball.flash/14+')';ctx.stroke()}
   const sum=score[0]+score[1];   // confete quando sai um gol
@@ -1173,21 +1172,56 @@ function audio(){
   if(AC&&AC.state==='suspended')AC.resume();
   return AC;
 }
-function tone(f,d,type,v,slide){   // som sintetizado: nenhum arquivo de áudio
-  if(muted||vol<=0||training)return;
-  const ac=audio(); if(!ac)return;
-  const t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
-  o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
-  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+d);
-  g.gain.setValueAtTime((v||.3)*vol,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
-  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d+.02);
+// sons feitos de ruído e pancadas graves (sem arquivos de áudio): bola, torcida e apito
+let NB=null;
+const podeSom=()=>!(muted||vol<=0||training);
+function noiseBuf(ac){
+  if(!NB){NB=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate); const d=NB.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  return NB;
+}
+function thump(f0,f1,d,v){   // pancada grave (bola batendo), com um pouco de variação a cada vez
+  if(!podeSom())return; const ac=audio(); if(!ac)return;
+  const t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain(), r=1+(Math.random()-.5)*.14;
+  o.type='sine'; o.frequency.setValueAtTime(f0*r,t); o.frequency.exponentialRampToValueAtTime(f1*r,t+d);
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v*vol,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d+.05);
+}
+function nz(dur,type,f,q,v,att,sweep){   // ruído filtrado: estalo do chute, vento, torcida
+  if(!podeSom())return; const ac=audio(); if(!ac)return;
+  const t=ac.currentTime, src=ac.createBufferSource(), fl=ac.createBiquadFilter(), g=ac.createGain();
+  src.buffer=noiseBuf(ac); fl.type=type; fl.Q.value=q; fl.frequency.setValueAtTime(f,t);
+  if(sweep)fl.frequency.exponentialRampToValueAtTime(sweep,t+dur);
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v*vol,t+(att||.003)); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  src.connect(fl); fl.connect(g); g.connect(ac.destination); src.start(t,Math.random()); src.stop(t+dur+.05);
+}
+function cheer(){   // torcida: ruído em duas faixas, com ondas de volume irregulares
+  if(!podeSom())return; const ac=audio(); if(!ac)return;
+  const t=ac.currentTime, dur=2.2;
+  [[1000,.45,.5],[2300,.7,.2]].forEach(([f,q,v])=>{
+    const src=ac.createBufferSource(), fl=ac.createBiquadFilter(), g=ac.createGain();
+    src.buffer=noiseBuf(ac); fl.type='bandpass'; fl.frequency.value=f; fl.Q.value=q;
+    const n=24, curve=new Float32Array(n);
+    for(let i=0;i<n;i++){const x=i/(n-1), swell=Math.sin(Math.PI*Math.pow(x,.6)); curve[i]=Math.max(0,swell*(.75+.25*Math.random()))*v*vol}
+    g.gain.setValueCurveAtTime(curve,t,dur);
+    src.connect(fl); fl.connect(g); g.connect(ac.destination); src.start(t,Math.random()); src.stop(t+dur+.05);
+  });
+}
+function whistle(dur,delay){   // apito: tom agudo com vibrato e um pouco de ar
+  setTimeout(()=>{
+    if(!podeSom())return; const ac=audio(); if(!ac)return;
+    const t=ac.currentTime, o=ac.createOscillator(), lfo=ac.createOscillator(), lg=ac.createGain(), g=ac.createGain();
+    o.type='sine'; o.frequency.value=2850; lfo.frequency.value=13; lg.gain.value=70; lfo.connect(lg); lg.connect(o.frequency);
+    g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.3*vol,t+.03); g.gain.setValueAtTime(.3*vol,t+dur-.05); g.gain.linearRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); lfo.start(t); o.stop(t+dur+.02); lfo.stop(t+dur+.02);
+    nz(dur,'bandpass',3200,1.2,.18,.03);
+  },delay||0);
 }
 const SFX={
-  kick:()=>tone(220,.08,'square',.22,110),
-  bounce:()=>tone(160,.05,'sine',.2,90),
-  goal:()=>{tone(523,.15,'triangle',.35); setTimeout(()=>tone(659,.15,'triangle',.35),130); setTimeout(()=>tone(784,.4,'triangle',.35),260)},
-  burst:()=>tone(90,.3,'sawtooth',.28,420),
-  end:()=>{tone(880,.5,'square',.25); setTimeout(()=>tone(880,.6,'square',.25),620)}
+  kick:()=>{thump(150,50,.11,.75); nz(.04,'highpass',2500,.7,.22,.002)},
+  bounce:()=>{thump(110,55,.09,.45); nz(.05,'bandpass',900,1,.16,.002)},
+  goal:()=>{thump(95,42,.2,.7); cheer()},
+  burst:()=>{nz(.3,'bandpass',400,2,.5,.04,2200); thump(90,45,.2,.5)},
+  end:()=>{whistle(.35,0); whistle(.35,450); whistle(.8,900)}
 };
 const lastSfx={};
 function sfx(n){const t=performance.now(); if(lastSfx[n]&&t-lastSfx[n]<(n==='bounce'?120:80))return; lastSfx[n]=t; if(SFX[n])SFX[n]()}
@@ -1209,6 +1243,7 @@ $('tela').onclick=async()=>{
     else{await document.documentElement.requestFullscreen(); if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}
   }catch(e){}
 };
+$('fill').onchange=()=>{cfg.fill=$('fill').checked; if(net&&net.host&&phase==='lobby'){build(teamN); reset()}};   // completar equipes com bots (líder)
 build(1);setModo();reset();
 let accT=0, lastF=performance.now();
 (function loop(){
