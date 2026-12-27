@@ -551,7 +551,7 @@ bs.oninput=()=>{ball.r=+bs.value; bs.blur()}; // o raio da bola muda na hora
 });
 // ---- 9. Menu e salas online (WebRTC com PeerJS; o anfitrião roda o jogo) ----
 let net=null, peer=null, nick='';
-const DB_URL='';   // cole aqui a URL do Firebase Realtime Database (veja as instruções)
+const DB_URL='https://fadas-53c94-default-rtdb.firebaseio.com';   // cole aqui a URL do Firebase Realtime Database (veja as instruções)
 const PRE='fbotao-';                      // prefixo para o código da sala não colidir com outros apps
 const $=id=>document.getElementById(id);
 const view=g=>{$('menu').hidden=g;$('game').hidden=!g};
