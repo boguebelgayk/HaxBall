@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<title>Futebol de botão</title>
+<style>
+:root{--bg:#eef3ea;--fg:#17281c;--btn:#2f6e3d;--btnfg:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a13;--fg:#e6f0e6;--btn:#4aa660;--btnfg:#0f1a13;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a13;--fg:#e6f0e6;--btn:#4aa660;--btnfg:#0f1a13;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px}
+canvas{width:100%;max-width:1280px;border-radius:12px;display:block}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button{background:var(--btn);color:var(--btnfg);border:0;border-radius:8px;padding:10px 16px;font:600 15px system-ui,sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+p{margin:0;max-width:60ch;text-align:center;line-height:1.5;font-size:15px}
+.aj{width:100%;max-width:420px;font-size:15px}
+.aj summary{cursor:pointer;font-weight:600;text-align:center}
+.aj label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}
+.aj input{flex:1;max-width:200px}
+.aj input[type=color]{flex:none;width:56px;height:30px;padding:0;background:transparent;border:0}
+.aj input[type=checkbox]{flex:none;width:22px;height:22px}
+#pad.swap{flex-direction:row-reverse}
+.aj select{flex:1;max-width:200px;padding:6px;border-radius:6px;background:var(--bg);color:var(--fg);border:2px solid var(--btn);font:15px system-ui,sans-serif}
+[hidden]{display:none!important}
+#menu{width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px;text-align:center}
+#menu h1{margin:0;font-size:30px}
+#menu h2{margin:0;font-size:20px}
+#s1,#s2,#rooms{display:flex;flex-direction:column;gap:12px}
+#menu input{padding:10px 12px;border-radius:8px;border:2px solid var(--btn);background:transparent;color:var(--fg);font:16px system-ui,sans-serif;width:100%;box-sizing:border-box}
+#rname,#rcode{flex:1;min-width:140px;width:auto!important}
+.room{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:2px solid var(--btn);border-radius:8px;text-align:left}
+#menu .sub{margin:-8px 0 0;opacity:.75}
+.room:hover{background:rgba(127,127,127,.15)}
+.grp{margin-top:8px;border-top:1px solid rgba(127,127,127,.3);padding-top:6px}
+.grp>summary{font-weight:600;cursor:pointer}
+#kmodal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.kbox{background:var(--bg);color:var(--fg);border-radius:14px;padding:16px 20px;max-width:520px;width:100%;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+.kbox h2{margin:0}
+.kbox h3{margin:10px 0 2px;font-size:15px}
+.krow{display:flex;align-items:center;gap:8px}
+.krow span{flex:1}
+.krow button{min-width:96px}
+button.esc{outline:3px solid #ffb300}
+#lobby{width:100%;max-width:1280px;box-sizing:border-box;background:rgba(127,127,127,.14);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+#lobby h2{margin:0;font-size:20px}
+#lobby h3{margin:0 0 6px;font-size:15px}
+#lobby h3.r{color:var(--c1,#e84a3d)}
+#lobby h3.b{color:var(--c2,#3d7be8)}
+#lobby .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%}
+.lst{min-height:110px;max-height:180px;overflow:auto;background:rgba(127,127,127,.16);border-radius:8px;padding:6px;text-align:left}
+.lst div{padding:3px 6px;border-radius:4px}
+.lst.h div{cursor:pointer}
+.lst div.on{background:var(--btn);color:var(--btnfg)}
+#game{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.stage{position:relative;width:100%;max-width:1280px}
+#chat{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+#msgs{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+#msgs div{background:rgba(0,0,0,.6);color:#fff;padding:3px 8px;border-radius:6px;font-size:14px;max-width:100%;overflow-wrap:anywhere}
+#cin{pointer-events:auto;padding:8px 10px;border-radius:8px;border:2px solid var(--btn);background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif;width:100%;box-sizing:border-box}
+#pad{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;width:100%;max-width:1280px;padding:0 20px;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}
+#joy{width:var(--joy,120px);height:var(--joy,120px);border-radius:50%;border:3px solid var(--btn);display:flex;align-items:center;justify-content:center;touch-action:none}
+#knob{width:calc(var(--joy,120px)*.42);height:calc(var(--joy,120px)*.42);border-radius:50%;background:var(--btn);pointer-events:none}
+#kk{width:var(--kk,96px);height:var(--kk,96px);border-radius:50%;font-size:16px;touch-action:none}
+#kk.on{filter:brightness(1.35)}
+</style>
+</head>
+<body>
+<section id="menu">
+  <h1>⚽ Futebol de botão</h1>
+  <p class="sub">Estilo Haxball, direto no navegador</p>
+  <div id="s1">
+    <input id="nick" maxlength="12" placeholder="Seu apelido" autocomplete="off">
+    <button id="go">Continuar</button>
+  </div>
+  <div id="s2" hidden>
+    <h2 id="hi"></h2>
+    <div id="rooms"></div>
+    <p id="rmsg"></p>
+    <div class="bar">
+      <input id="rname" maxlength="16" placeholder="Nome da sala" autocomplete="off">
+      <button id="mk">Criar sala</button>
+    </div>
+    <div class="bar">
+      <input id="rcode" maxlength="10" placeholder="Ou entre por código" autocapitalize="characters" autocomplete="off">
+      <button id="jn">Entrar</button>
+    </div>
+    <div class="bar"><button id="solo">Jogar sozinho</button><button id="ctrl2">Controles</button></div>
+  </div>
+</section>
+<div id="game" hidden>
+<div id="kmodal" hidden>
+  <div class="kbox">
+    <h2>Controles</h2>
+    <p>Clique numa tecla, depois aperte a nova. Esc cancela e Backspace limpa. Cada ação aceita duas teclas.</p>
+    <div id="ktab"></div>
+    <label class="krow"><span>Volume do som</span><input type="range" id="vol" min="0" max="100" step="5" value="50"></label>
+    <div class="bar"><button id="kres">Restaurar padrão</button><button id="kclose">Fechar</button></div>
+  </div>
+</div>
+<div id="lobby" hidden>
+  <h2 id="lbt"></h2>
+  <div id="lcols" class="cols">
+    <div><h3 class="r" id="lh0">Vermelho</h3><div id="lr" class="lst"></div></div>
+    <div><h3>Espectadores</h3><div id="ls" class="lst"></div></div>
+    <div><h3 class="b" id="lh1">Azul</h3><div id="lb" class="lst"></div></div>
+  </div>
+  <div id="lbh" class="bar" hidden>
+    <button data-t="0">→ Vermelho</button><button data-t="-1">→ Espectadores</button><button data-t="1">→ Azul</button>
+    <button id="lauto">Auto</button><button id="lrand">Aleatório</button><button id="lreset">Resetar</button><button id="lkick">Expulsar</button>
+  </div>
+  <p id="linfo"></p>
+  <p id="lmsg"></p>
+  <button id="lstart">Iniciar partida</button>
+</div>
+<div class="stage"><canvas id="c"></canvas>
+  <div id="chat"><div id="msgs"></div><input id="cin" type="text" maxlength="80" placeholder="Mensagem (Enter envia, Esc fecha)" autocomplete="off" hidden></div>
+</div>
+<div id="pad" hidden><div id="joy"><div id="knob"></div></div><button id="kk">Chutar</button></div>
+<details class="aj" id="ctl" hidden>
+  <summary>Controles do celular</summary>
+  <label>Tamanho do joystick <input type="range" id="tjoy" min="70" max="170" step="5" value="120"></label>
+  <label>Tamanho do botão de chute <input type="range" id="tkk" min="60" max="140" step="5" value="96"></label>
+  <label>Opacidade dos controles <input type="range" id="tpop" min="0.3" max="1" step="0.05" value="1"></label>
+  <label>Trocar de lado (canhoto) <input type="checkbox" id="tswap"></label>
+  <div class="bar"><button id="tres">Restaurar</button></div>
+</details>
+<div class="bar">
+  <button id="modo">Modo: contra o robô</button>
+  <button id="novo">Reiniciar</button>
+  <button id="ctrl">Controles</button>
+  <button id="som">🔊 Som</button>
+  <button id="tela">Tela cheia</button>
+  <button id="chatb" hidden>Chat</button>
+  <button id="parar" hidden>Voltar à sala</button>
+  <button id="sair">Menu</button>
+</div>
+<p id="dica"></p>
+<details class="aj" id="ajustes" open>
+  <summary>Ajustes</summary>
+  <details class="grp" open><summary>Predefinições</summary>
+    <label>Predefinição <select id="preset"></select></label>
+    <div class="bar"><button id="papl">Aplicar</button><button id="psalv">Salvar como Minha</button></div>
+  </details>
+  <details class="grp" open><summary>Partida</summary>
+    <label>Tempo da partida (min) <input type="range" id="mins" min="0.5" max="15" step="0.5" value="5"></label>
+    <label>Limite de gols (0 = sem) <input type="range" id="slimit" min="0" max="15" step="1" value="0"></label>
+    <label>Mapa <select id="mapa"></select></label>
+    <div class="bar"><button id="rolar">Novo mapa aleatório</button></div>
+    <label>Jogadores por time <input type="range" id="nteam" min="1" max="8" step="1" value="1"></label>
+  </details>
+  <details class="grp"><summary>Movimento e chute</summary>
+    <label>Velocidade do jogador <input type="range" id="acc" min="0.1" max="0.8" step="0.025" value="0.3"></label>
+    <label>Força do chute <input type="range" id="kick" min="2" max="10" step="0.1" value="6.1"></label>
+    <label>Velocidade ao chutar <input type="range" id="kslow" min="0.2" max="1.5" step="0.05" value="0.6"></label>
+    <label>Deslize da bola <input type="range" id="fric" min="0.95" max="0.995" step="0.001" value="0.989"></label>
+  </details>
+  <details class="grp"><summary>Tamanhos</summary>
+    <label>Tamanho do jogador <input type="range" id="psize" min="10" max="30" step="0.01" value="14.67"></label>
+    <label>Tamanho da bola <input type="range" id="bsize" min="4" max="25" step="0.01" value="5.89"></label>
+    <label>Tamanho do gol <input type="range" id="gh" min="80" max="300" step="5" value="160"></label>
+    <label>Profundidade do gol <input type="range" id="gd" min="30" max="100" step="1" value="70"></label>
+  </details>
+  <details class="grp"><summary>Colisões e expulsões</summary>
+    <label>Dureza das colisões <input type="range" id="hit" min="1.2" max="2.5" step="0.1" value="1.2"></label>
+    <label>Aleatoriedade <input type="range" id="rnd" min="0" max="1" step="0.05" value="0"></label>
+    <label>Expulsão na parede <input type="range" id="burst" min="0" max="16" step="1" value="7"></label>
+    <label>Expulsão na disputa <input type="range" id="duel" min="0" max="16" step="1" value="9"></label>
+  </details>
+  <details class="grp"><summary>Times e cores</summary>
+    <label>Nome do time 1 <input type="text" id="n1" maxlength="12" value="Vermelho"></label>
+    <label>Nome do time 2 <input type="text" id="n2" maxlength="12" value="Azul"></label>
+    <label>Cor do time 1 <input type="color" id="c1" value="#e84a3d"></label>
+    <label>Cor do time 2 <input type="color" id="c2" value="#3d7be8"></label>
+    <label>Cor dos bots do time 1 <input type="color" id="cb1" value="#e84a3d"></label>
+    <label>Cor dos bots do time 2 <input type="color" id="cb2" value="#3d7be8"></label>
+    <div class="bar"><button id="cres">Cores padrão</button></div>
+  </details>
+  <details class="grp"><summary>Bots e IA</summary>
+    <label>Bots <select id="botmode"><option value="classico">Clássico</option><option value="ia">IA (aprende)</option></select></label>
+    <div class="bar"><button id="treinar">Treinar IA</button><button id="rzia">Resetar IA</button></div>
+    <p id="iast"></p>
+  </details>
+</details>
+</div>
+
+<script>
+// ---- 1. Constantes: tamanho do campo, gol e raios dos círculos ----
+const W=1000, H=520, M=130, PR=14.67, BR=5.89, GX=0;   // GX = largura extra do interior (0 = rede com a mesma largura da boca) // M = área fora do campo; GD = profundidade do gol
+let GH=160; // tamanho do gol (ajustável)
+let GD=70;  // profundidade da rede (ajustável)
+// mapas (desenhados em 800x420 e escalonados): n nome, g cores do gramado, o círculos sólidos [x,y,raio], b bumpers [x,y,raio],
+// r retângulos sólidos [x,y,larg,alt], z zonas [x,y,larg,alt,tipo,vx,vy] (gelo, lama, boost), m obstáculos móveis [x,y,raio,amplX,amplY,período]
+const MAPS=[
+  {n:'Clássico',g:['#3f8f4f','#46995a']},
+  {n:'Pilares',g:['#3f8f4f','#46995a'],o:[[360,118,20],[440,118,20],[360,302,20],[440,302,20]]},
+  {n:'Pinça',g:['#3a6ea5','#4079b0'],o:[[400,66,40],[400,354,40]]},
+  {n:'Cantos',g:['#b5653a','#be6e42'],o:[[70,110,24],[70,310,24],[730,110,24],[730,310,24]]},
+  {n:'Zigue-zague',g:['#2f4f43','#35584b'],o:[[360,130,26],[440,290,26]]},
+  {n:'Gelo',g:['#8fc7e8','#9dd0ee'],z:[[0,0,800,420,'gelo']]},
+  {n:'Lamaçal',g:['#5d7f3a','#658a40'],z:[[290,100,220,220,'lama']]},
+  {n:'Pinball',g:['#4a2f6b','#523578'],b:[[300,120,22],[500,120,22],[300,300,22],[500,300,22],[400,60,18],[400,360,18]]},
+  {n:'Muralha',g:['#c9b068','#d2ba72'],r:[[390,0,20,150],[390,270,20,150]]},
+  {n:'Moinhos',g:['#2e7d7a','#348a86'],m:[[300,210,22,0,120,200],[500,210,22,0,-120,200]]},
+  {n:'Corredor',g:['#37474f','#3e4f58'],r:[[240,130,320,20],[240,270,320,20]]},
+  {n:'Octógono',g:['#3f8f4f','#46995a'],o:[[0,0,95],[800,0,95],[0,420,95],[800,420,95]]},
+  {n:'Turbo',g:['#2f4f43','#35584b'],z:[[250,40,120,70,'boost',0,.4],[430,310,120,70,'boost',0,-.4],[250,310,120,70,'boost',.4,0],[430,40,120,70,'boost',-.4,0]]},
+  {n:'Tabuleiro',g:['#6d4c41','#765548'],r:[[250,90,40,40],[510,90,40,40],[380,90,40,40],[250,290,40,40],[510,290,40,40],[380,290,40,40]]},
+  {n:'Ilhas',g:['#3a6ea5','#4079b0'],o:[[250,90,34],[560,100,28],[330,330,30],[520,310,36],[160,200,20],[640,220,22]]},
+  {n:'Fábrica',g:['#455a64','#4c626d'],r:[[200,180,60,20],[540,220,60,20]],m:[[400,100,20,160,0,220],[400,320,20,-160,0,220]],z:[[360,190,80,40,'gelo']]},
+  {n:'Cruz',g:['#2f4f43','#35584b'],r:[[380,40,40,100],[380,280,40,100],[200,190,100,40],[500,190,100,40]]},
+  {n:'Pântano',g:['#5d7f3a','#658a40'],z:[[100,60,150,120,'lama'],[550,60,150,120,'lama'],[100,240,150,120,'lama'],[550,240,150,120,'lama'],[300,170,200,80,'gelo']]},
+  {n:'Ciclone',g:['#4a2f6b','#523578'],m:[[400,210,18,110,110,300,Math.PI/2],[400,210,18,-110,-110,300,Math.PI/2]]},
+  {n:'Defesa',g:['#455a64','#4c626d'],r:[[100,60,20,120],[100,240,20,120],[680,60,20,120],[680,240,20,120]]},
+  {n:'Goleiros',g:['#3f8f4f','#46995a'],m:[[80,210,26,0,150,180],[720,210,26,0,-150,180]]},
+  {n:'Diamante',g:['#c9b068','#d2ba72'],o:[[400,90,24],[520,210,24],[400,330,24],[280,210,24]]},
+  {n:'Neve',g:['#8fc7e8','#9dd0ee'],z:[[0,0,800,420,'gelo']],o:[[300,140,22],[500,140,22],[300,280,22],[500,280,22]]},
+  {n:'Bunkers',g:['#6d4c41','#765548'],r:[[30,30,70,60],[700,30,70,60],[30,330,70,60],[700,330,70,60],[360,40,80,24],[360,356,80,24]]},
+  {n:'Slalom',g:['#2e7d7a','#348a86'],o:[[250,130,22],[350,290,22],[450,130,22],[550,290,22]]},
+  {n:'Pinball Gelo',g:['#4a2f6b','#523578'],z:[[0,0,800,420,'gelo']],b:[[300,120,22],[500,120,22],[300,300,22],[500,300,22]]},
+  {n:'Aleatório',g:['#3f8f4f','#46995a'],gen:true}
+];
+const sx=W/800, sy=H/420, sr=Math.min(sx,sy);
+MAPS.forEach((m,i)=>{MAPS[i]={n:m.n,g:m.g,gen:!!m.gen,
+  o:(m.o||[]).map(([x,y,r])=>[x*sx,y*sy,r*sr]), b:(m.b||[]).map(([x,y,r])=>[x*sx,y*sy,r*sr]),
+  r:(m.r||[]).map(([x,y,w,h])=>[x*sx,y*sy,w*sx,h*sy]),
+  z:(m.z||[]).map(([x,y,w,h,k,vx,vy])=>[x*sx,y*sy,w*sx,h*sy,k,vx||0,vy||0]),
+  m:(m.m||[]).map(([x,y,r,ax,ay,per,ph])=>[x*sx,y*sy,r*sr,ax*sx,ay*sy,per,ph||0])}});
+let mapIdx=0, mapSeed=1, mapT=0;
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+cv.width=W+2*M; cv.height=H+2*M;
+
+// ---- 2. Estado do jogo ----
+let two=false, score=[0,0], pause=0, winner=-1;
+let phase='playing', timeLeft=300, lastTick=0;
+let kicks=[0,0], lastTouch=null, goalInfo=null, TN=['Vermelho','Azul'], TC=['#e84a3d','#3d7be8'], trail=[], fx=[], lastSum=0;   // chutes por time, último a tocar na bola, gol recente, nomes e cores dos times, rastro e confete   // phase: lobby (sala), playing (jogando), ended (fim). timeLeft em segundos
+const cfg={acc:.3, kick:6.1, fric:.989, kslow:.6, hit:1.2, rnd:0, burst:7, duel:9, mins:5, slimit:0}; // valores ajustáveis pelos controles de Ajustes
+const mk=(x,color,m,r)=>({x,y:H/2,vx:0,vy:0,r,m,color,cool:0,kick:false});
+const p=[]; let psz=PR, teamN=1;   // jogadores (todos os times na mesma lista)
+// cria n jogadores por time; o primeiro de cada time é o que você controla
+function build(n){
+  p.length=0;
+  const tm=t=>net&&net.host?net.order.filter(id=>net.team[id]===t):[];   // humanos de cada equipe
+  if(net&&net.host)n=Math.max(n,tm(0).length,tm(1).length);
+  const m=Math.ceil((n-1)/2)||1, step=Math.min(100,210/m);
+  for(let t=0;t<2;t++)for(let i=0;i<n;i++){
+    const hx=175+(i%3)*100, hy=H/2+(i%2?1:-1)*Math.ceil(i/2)*step;
+    const o=mk(t?W-hx:hx,t?'#3d7be8':'#e84a3d',3,psz);
+    o.team=t; o.hx=o.x; o.hy=hy; o.y=hy;
+    if(net&&net.host){o.peer=tm(t)[i]||null; o.human=!!o.peer}   // vaga i da equipe t: humano ou robô
+    else o.human=!net&&i===0&&(t===0||two);
+    o.color=colorFor(o);
+    if(!net&&o.human)o.nick=t?'Jogador 2':(nick||'Jogador 1');
+    p.push(o);
+  }
+}
+const ball=mk(W/2,'#fff',1,BR);                                // bola
+
+function reset(){
+  p.forEach(o=>{o.x=o.hx;o.y=o.hy;o.vx=o.vy=0});
+  ball.x=W/2; ball.y=H/2; ball.vx=ball.vy=0;
+}
+function restart(){score=[0,0];winner=-1;pause=0;mapT=0;kicks=[0,0];lastTouch=null;goalInfo=null;timeLeft=cfg.mins*60;if(phase==='ended')phase=net?'lobby':'playing';reset()}
+
+// ---- 3. Teclado (teclas configuráveis, veja a seção 19) ----
+const keys={}, tch={dx:0,dy:0,kick:false}; // tch = controle por toque
+const BIND_DEF={   // cada ação aceita 2 teclas
+  p1:{up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],kick:['Space','KeyX']},
+  p2:{up:['ArrowUp',''],down:['ArrowDown',''],left:['ArrowLeft',''],right:['ArrowRight',''],kick:['ControlRight','']},
+  g:{chat:['Enter',''],restart:['KeyR',''],pause:['KeyP','']}
+};
+let BIND=JSON.parse(JSON.stringify(BIND_DEF)), remap=null, boundSet=new Set(), paused=false;
+function rebuildBound(){boundSet=new Set(); for(const g in BIND)for(const a in BIND[g])BIND[g][a].forEach(c=>{if(c)boundSet.add(c)})}
+try{const d=JSON.parse(localStorage.getItem('fbotao-teclas')||'null');
+  if(d)for(const g in BIND_DEF)for(const a in BIND_DEF[g]){const v=d[g]&&d[g][a]; if(Array.isArray(v)&&v.length===2&&v.every(c=>typeof c==='string'&&c.length<24))BIND[g][a]=v.slice()}}catch(e){}
+rebuildBound();
+const kd=arr=>arr.some(c=>c&&keys[c]);
+addEventListener('keydown',e=>{
+  if(e.target.type==='text')return;   // digitando (apelido, chat): não vira tecla do jogo
+  keys[e.code]=true;
+  if(boundSet.has(e.code))e.preventDefault();
+  if(BIND.g.restart.includes(e.code))restart();
+  if(BIND.g.pause.includes(e.code))togglePause();
+});
+addEventListener('keyup',e=>{keys[e.code]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});   // trocou de janela: solta todas as teclas
+function togglePause(){if(net||training||$('game').hidden)return; paused=!paused}
+function input(i){   // jogador local: 0 = vermelho (jogador 1), 1 = azul (jogador 2)
+  const b=i===0?BIND.p1:BIND.p2, only1=i===0&&two;   // no modo 2 jogadores, o jogador 1 usa só a primeira tecla de cada ação
+  const k=a=>kd(only1?b[a].slice(0,1):b[a]);
+  return {dx:(k('right')?1:0)-(k('left')?1:0)+(i===0?tch.dx:0), dy:(k('down')?1:0)-(k('up')?1:0)+(i===0?tch.dy:0), kick:k('kick')||(i===0&&tch.kick)};
+}
+
+// ---- 4. Robô: vai para trás da bola e chuta em direção ao gol da esquerda ----
+function ai(o){
+  if(o.idle)return {dx:0,dy:0,kick:false};   // adversário parado (usado só no começo do treino)
+  const a=o.team?-1:1, gx=o.team?0:W;          // a = sentido do ataque; gx = gol que ele ataca
+  let best=null, bd=1e9;                        // só o robô mais perto da bola ataca
+  p.forEach(q=>{ if(q.team===o.team&&!q.human){const d=Math.hypot(q.x-ball.x,q.y-ball.y); if(d<bd){bd=d;best=q}} });
+  const w=o.w||(botMode==='ia'?brain:null);   // IA: o bot mais perto da bola é controlado pela rede neural
+  if(w&&best===o)return brainAct(o,w);
+  let tx,ty;
+  const ahead=(o.x-ball.x)*a>-10;               // está na frente da bola?
+  if(best===o){
+    const dx=ball.x-gx, dy=ball.y-H/2, d=Math.hypot(dx,dy)||1, off=o.r+ball.r+4;
+    tx=ball.x+dx/d*off; ty=ball.y+dy/d*off;
+    if(ahead){tx=ball.x-a*50; ty=ball.y+(o.y<ball.y?-55:55)} // contorna a bola
+  } else {                                       // os outros seguram a posição
+    tx=o.hx+(ball.x-o.hx)*.3; ty=o.hy+(ball.y-o.hy)*.3;
+  }
+  const mx=tx-o.x, my=ty-o.y, md=Math.hypot(mx,my)||1;
+  const near=Math.hypot(ball.x-o.x,ball.y-o.y)<o.r+ball.r+8;
+  return {dx:mx/md*(md>4?1:0), dy:my/md*(md>4?1:0), kick:near&&!ahead};
+}
+
+// ---- 5. Física: colisão entre círculos (com massas diferentes) ----
+function collide(a,b){
+  const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy), min=a.r+b.r;
+  if(d>=min||d===0)return;
+  const nx=dx/d, ny=dy/d, tm=a.m+b.m, ov=min-d;
+  a.x-=nx*ov*b.m/tm; a.y-=ny*ov*b.m/tm;   // separa os dois
+  b.x+=nx*ov*a.m/tm; b.y+=ny*ov*a.m/tm;
+  const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+  if(rel>0)return;                         // já estão se afastando
+  const j=-((a===ball||b===ball)?cfg.hit:1.5)*rel/(1/a.m+1/b.m);   // hit = quão forte a bola quica
+  a.vx-=j*nx/a.m; a.vy-=j*ny/a.m;
+  b.vx+=j*nx/b.m; b.vy+=j*ny/b.m;
+  if(a===ball||b===ball){               // aleatoriedade: desvia um pouco o ângulo e a força da bola
+    const bl=a===ball?a:b, ang=(Math.random()-.5)*cfg.rnd*.9, c=Math.cos(ang), sn=Math.sin(ang), k=1+Math.random()*cfg.rnd*.25;
+    const vx=bl.vx, vy=bl.vy; bl.vx=(vx*c-vy*sn)*k; bl.vy=(vx*sn+vy*c)*k;
+  }
+}
+// segmento reto (horizontal ou vertical): o lado de onde o círculo veio decide para que lado ele é empurrado
+function seg(o,x1,y1,x2,y2){
+  if(x1===x2&&y1===y2)return;   // segmento vazio
+  if(y1===y2){
+    if(o.x<x1||o.x>x2)return;
+    const side=o.py>=y1?1:-1;
+    if(side*(o.y-y1)<o.r){o.y=y1+side*o.r; if(o.vy*side<0)o.vy*=-.7}
+  }else{
+    if(o.y<y1||o.y>y2)return;
+    const side=o.px>=x1?1:-1;
+    if(side*(o.x-x1)<o.r){o.x=x1+side*o.r; if(o.vx*side<0)o.vx*=-.7}
+  }
+}
+// paredes: os jogadores podem sair do campo (limite = borda da tela); a bola fica dentro das linhas
+// e só passa pela abertura do gol, entrando na rede
+function walls(o,isBall){
+  const yt=H/2-GH/2, yb=H/2+GH/2, gt=yt-GX, gb=yb+GX;   // gt/gb = paredes laterais da rede (mais largas que a boca do gol)
+  if(isBall){
+    const wb=()=>Math.min(1.15,.7+(cfg.hit-1.5)*.4+Math.random()*cfg.rnd*.3);   // quique na parede
+    if(o.y<o.r){o.y=o.r;o.vy*=-wb();o.vx+=(Math.random()-.5)*cfg.rnd*2}
+    if(o.y>H-o.r){o.y=H-o.r;o.vy*=-wb();o.vx+=(Math.random()-.5)*cfg.rnd*2}
+    const fora=o.y<yt||o.y>yb;            // fora da boca do gol: a linha de fundo é parede (só para quem vem do campo)
+    if(fora&&o.px>=0&&o.x<o.r){o.x=o.r;o.vx*=-wb();o.vy+=(Math.random()-.5)*cfg.rnd*2}
+    if(fora&&o.px<=W&&o.x>W-o.r){o.x=W-o.r;o.vx*=-wb();o.vy+=(Math.random()-.5)*cfg.rnd*2}
+  }else{
+    const L=-M+o.r, R=W+M-o.r, T=-M+o.r, B=H+M-o.r;
+    if(o.x<L){o.x=L;o.vx*=-.7} if(o.x>R){o.x=R;o.vx*=-.7}
+    if(o.y<T){o.y=T;o.vy*=-.7} if(o.y>B){o.y=B;o.vy*=-.7}
+  }
+  if(!isBall)return;   // a rede e as traves só seguram a bola: o jogador passa por dentro
+  // rede esquerda: laterais, fundo e as duas peças da linha do gol ao lado das traves
+  seg(o,-GD,gt,0,gt); seg(o,-GD,gb,0,gb); seg(o,-GD,gt,-GD,gb); seg(o,0,gt,0,yt); seg(o,0,yb,0,gb);
+  // rede direita
+  seg(o,W,gt,W+GD,gt); seg(o,W,gb,W+GD,gb); seg(o,W+GD,gt,W+GD,gb); seg(o,W,gt,W,yt); seg(o,W,yb,W,gb);
+}
+function goal(i){score[i]++;pause=90;
+  goalInfo={team:i,nick:lastTouch?(lastTouch.nick||(lastTouch.human?'Jogador':'Bot')):'',og:!!(lastTouch&&lastTouch.team!==i)};   // quem fez o gol (og = gol contra)
+  sfx('goal');
+  if(!training&&cfg.slimit>0&&score[i]>=cfg.slimit)endMatch()}
+
+// ---- 6. Um passo do jogo (roda ~60 vezes por segundo) ----
+function step(){
+  const now=performance.now(), dt=Math.min(.1,(now-lastTick)/1000); lastTick=now;   // o tempo usa o relógio real
+  if(phase!=='playing'||paused)return;
+  if(pause>0){pause--; if(pause===0&&winner<0)reset(); return}
+  if(winner>=0)return;
+  if(!training){timeLeft-=dt; if(timeLeft<=0){timeLeft=0; endMatch(); return}}   // no treino o tempo não conta
+  mapT++; movers.forEach(mv=>{const a=2*Math.PI*mapT/mv.per; mv.x=mv.bx+mv.ax*Math.sin(a); mv.y=mv.by+mv.ay*Math.sin(a+mv.ph); mv.vx=mv.ax*2*Math.PI/mv.per*Math.cos(a); mv.vy=mv.ay*2*Math.PI/mv.per*Math.cos(a+mv.ph)});
+  p.forEach(o=>{
+    const c=o.human?(net?(o.peer===net.me?inputNet():(net.inp[o.peer]||{dx:0,dy:0,kick:false})):input(o.team)):ai(o);
+    const l=Math.hypot(c.dx,c.dy);
+    if(l){const a=cfg.acc*(c.kick?cfg.kslow:1); o.vx+=c.dx/l*a; o.vy+=c.dy/l*a} // kslow: mais lento enquanto chuta      // aceleração
+    o.kick=c.kick; o.cool--;
+    const bx=ball.x-o.x, by=ball.y-o.y, bd=Math.hypot(bx,by)||1;
+    if(c.kick&&o.cool<=0&&bd<o.r+ball.r+7){       // chute: empurrão na bola
+      ball.vx+=bx/bd*cfg.kick; ball.vy+=by/bd*cfg.kick; o.cool=12; kicks[o.team]++; lastTouch=o; sfx('kick');
+    }
+    o.px=o.x; o.py=o.y; o.x+=o.vx; o.y+=o.vy; o.vx*=.9; o.vy*=.9;     // movimento + atrito
+  });
+  ball.px=ball.x; ball.py=ball.y; ball.x+=ball.vx; ball.y+=ball.vy; ball.vx*=cfg.fric; ball.vy*=cfg.fric;
+  [...p,ball].forEach(o=>zones.forEach(z=>{   // zonas: gelo desliza, lama freia, boost empurra
+    if(o.x>z.x&&o.x<z.x+z.w&&o.y>z.y&&o.y<z.y+z.h){
+      const pl=o!==ball;
+      if(z.k==='gelo'){const f=pl?1.08:1.012; o.vx*=f; o.vy*=f}
+      else if(z.k==='lama'){const f=pl?.85:.93; o.vx*=f; o.vy*=f}
+      else if(z.k==='boost'){o.vx+=z.vx; o.vy+=z.vy}
+    }}));
+  const bv0=[ball.vx,ball.vy];
+  // 3 rodadas: bater, empurrar para fora das traves/obstáculos e voltar às paredes (evita atravessar quando há muita gente)
+  for(let it=0;it<3;it++){
+  for(let a=0;a<p.length;a++){for(let b=a+1;b<p.length;b++)collide(p[a],p[b]);collide(p[a],ball)}
+  [...obs,...movers].forEach(ob=>{p.forEach(q=>{collide(ob,q); if(ob.bump)bump(ob,q,1.2)}); collide(ob,ball); if(ob.bump)bump(ob,ball,3)});
+  rects.forEach(rc=>{p.forEach(q=>rcol(q,rc,.7)); rcol(ball,rc,.9)});
+  const yt=H/2-GH/2, yb=H/2+GH/2;   // as traves são pequenos círculos fixos
+  [[0,yt],[0,yb],[W,yt],[W,yb],[0,yt-GX],[0,yb+GX],[-GD,yt-GX],[-GD,yb+GX],[W,yt-GX],[W,yb+GX],[W+GD,yt-GX],[W+GD,yb+GX]].forEach(([x,y])=>{const po={x,y,r:7,m:1e9,vx:0,vy:0}; collide(po,ball)});
+  p.forEach(o=>walls(o,false)); walls(ball,true);
+  }
+  if(Math.hypot(ball.vx-bv0[0],ball.vy-bv0[1])>3)sfx('bounce');   // pancada forte na bola
+  p.forEach(o=>{if(Math.hypot(o.x-ball.x,o.y-ball.y)<o.r+ball.r+3)lastTouch=o});
+  // expulsão: chutar com a bola colada na parede lança ela com força para outro ponto do campo
+  if(ball.cool>0)ball.cool--;
+  if(ball.flash>0)ball.flash--;
+  // disputa: dois jogadores colados na bola, ambos chutando, lançam a bola para outro ponto (força própria: duel)
+  if(cfg.duel>0&&!(ball.cool>0)&&ball.x>0&&ball.x<W&&
+     p.filter(o=>o.kick&&Math.hypot(o.x-ball.x,o.y-ball.y)<o.r+ball.r+4).length>=2){
+    const tx=W*(.15+.7*Math.random()), ty=H*(.15+.7*Math.random());
+    const d=Math.hypot(tx-ball.x,ty-ball.y)||1, v=cfg.duel*(.8+.4*Math.random());
+    ball.vx=(tx-ball.x)/d*v; ball.vy=(ty-ball.y)/d*v;
+    ball.cool=45; ball.flash=14; ball.fd=true; sfx('burst');   // fd = anel amarelo (disputa)
+  }
+  if(cfg.burst>0&&!(ball.cool>0)&&ball.x>0&&ball.x<W){
+    const gt=H/2-GH/2, gb=H/2+GH/2;
+    const wall=ball.y<=ball.r+2||ball.y>=H-ball.r-2||((ball.x<=ball.r+2||ball.x>=W-ball.r-2)&&(ball.y<gt||ball.y>gb));
+    if(wall&&p.some(o=>o.kick&&Math.hypot(o.x-ball.x,o.y-ball.y)<o.r+ball.r+4)){
+      const tx=W*(.15+.7*Math.random()), ty=H*(.15+.7*Math.random());
+      const d=Math.hypot(tx-ball.x,ty-ball.y)||1, v=cfg.burst*(.8+.4*Math.random());
+      ball.vx=(tx-ball.x)/d*v; ball.vy=(ty-ball.y)/d*v;
+      ball.cool=45; ball.flash=14; ball.fd=false; sfx('burst');          // flash = anel branco que avisa que foi proposital
+    }
+  }
+  // expulsão entre jogadores: quem chuta um jogador colado na parede (borda) lança ele para outro ponto do campo
+  p.forEach(q=>{if(q.cool2>0)q.cool2--; if(q.flash>0)q.flash--});
+  if(cfg.burst>0)p.forEach(q=>{
+    if(q.cool2>0)return;
+    const na=q.x<=-M+q.r+2||q.x>=W+M-q.r-2||q.y<=-M+q.r+2||q.y>=H+M-q.r-2;   // colado na parede
+    if(na&&p.some(o=>o!==q&&o.kick&&Math.hypot(o.x-q.x,o.y-q.y)<o.r+q.r+4)){
+      const tx=W*(.15+.7*Math.random()), ty=H*(.15+.7*Math.random());
+      const d=Math.hypot(tx-q.x,ty-q.y)||1, v=cfg.burst*(.8+.4*Math.random())*.8;
+      q.vx=(tx-q.x)/d*v; q.vy=(ty-q.y)/d*v; q.cool2=45; q.flash=14; sfx('burst');
+    }
+  });
+  const sp=Math.hypot(ball.vx,ball.vy); if(sp>20){ball.vx*=20/sp; ball.vy*=20/sp}   // limite de velocidade
+  if(ball.x>W+ball.r)goal(0); else if(ball.x<-ball.r)goal(1);   // gol = bola inteira dentro da rede
+}
+
+// ---- 7. Desenho ----
+function circle(o,stroke,w){
+  ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);
+  ctx.fillStyle=o.color;ctx.fill();
+  ctx.lineWidth=w;ctx.strokeStyle=stroke;ctx.stroke();
+}
+function draw(){
+  ctx.fillStyle='#2b6338';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.save();ctx.translate(M,M);
+  const mp=cur||MAPS[0];
+  for(let i=0;i<8;i++){ctx.fillStyle=i%2?mp.g[0]:mp.g[1];ctx.fillRect(i*W/8,0,W/8,H)}
+  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;
+  ctx.strokeRect(0,0,W,H);
+  ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();
+  ctx.beginPath();ctx.arc(W/2,H/2,75,0,7);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.2)';
+  ctx.fillRect(-GD,H/2-GH/2-GX,GD,GH+2*GX);ctx.fillRect(W,H/2-GH/2-GX,GD,GH+2*GX);
+  ctx.lineWidth=4;ctx.strokeStyle='#fff';
+  const g1=H/2-GH/2, g2=H/2+GH/2;
+  ctx.beginPath();
+  ctx.moveTo(0,g1);ctx.lineTo(0,g1-GX);ctx.lineTo(-GD,g1-GX);ctx.lineTo(-GD,g2+GX);ctx.lineTo(0,g2+GX);ctx.lineTo(0,g2);
+  ctx.moveTo(W,g1);ctx.lineTo(W,g1-GX);ctx.lineTo(W+GD,g1-GX);ctx.lineTo(W+GD,g2+GX);ctx.lineTo(W,g2+GX);ctx.lineTo(W,g2);
+  ctx.stroke();
+  ctx.beginPath();[[0,H/2-GH/2],[0,H/2+GH/2],[W,H/2-GH/2],[W,H/2+GH/2]].forEach(([x,y])=>{ctx.moveTo(x+7,y);ctx.arc(x,y,7,0,7)});
+  ctx.fillStyle='#fff';ctx.fill();
+  ctx.setLineDash([8,8]);ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=2;   // limite da área fora do campo
+  ctx.strokeRect(-M+2,-M+2,W+2*M-4,H+2*M-4);ctx.setLineDash([]);
+  mp.z.forEach(([x,y,w,h,k])=>{ctx.fillStyle=k==='gelo'?'rgba(170,225,255,.45)':k==='lama'?'rgba(110,70,30,.55)':'rgba(255,230,80,.35)'; ctx.fillRect(x,y,w,h)});
+  mp.r.forEach(([x,y,w,h])=>{ctx.fillStyle='#37474f'; ctx.fillRect(x,y,w,h); ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.strokeRect(x,y,w,h)});
+  mp.b.forEach(([x,y,r])=>{ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fillStyle='#ff9800'; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke()});
+  mp.m.forEach(([x,y,r,ax,ay,per,ph])=>{const q=2*Math.PI*mapT/per; ctx.beginPath(); ctx.arc(x+ax*Math.sin(q),y+ay*Math.sin(q+ph),r,0,7); ctx.fillStyle='#8e24aa'; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke()});
+  mp.o.forEach(([x,y,r])=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle='#37474f';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke()});
+  p.forEach(o=>{circle(o,o.kick?'#ffe14d':'#fff',o.kick?5:3);
+    if(o.flash>0){ctx.beginPath();ctx.arc(o.x,o.y,o.r+(14-o.flash)*3,0,7);ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,'+o.flash/14+')';ctx.stroke()}
+    if(o.human){ctx.beginPath();ctx.arc(o.x,o.y,3,0,7);ctx.fillStyle='#fff';ctx.fill();
+      if(o.nick){ctx.font='600 12px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(o.nick,o.x,o.y-o.r-6)}}}); // ponto = humano
+  trail.push([ball.x,ball.y]); if(trail.length>14)trail.shift();   // rastro da bola quando ela está rápida
+  const lp=trail[trail.length-2], spd=lp?Math.hypot(ball.x-lp[0],ball.y-lp[1]):0;
+  if(spd>2.5)trail.forEach(([x,y],i)=>{const k=(i+1)/trail.length; ctx.beginPath(); ctx.arc(x,y,ball.r*(.35+.55*k),0,7); ctx.fillStyle='rgba(255,255,255,'+(.28*k)+')'; ctx.fill()});
+  circle(ball,'#222',2);
+  if(ball.flash>0){ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r+(14-ball.flash)*3,0,7);ctx.lineWidth=3;ctx.strokeStyle='rgba('+(ball.fd?'255,200,60':'255,255,255')+','+ball.flash/14+')';ctx.stroke()}
+  const sum=score[0]+score[1];   // confete quando sai um gol
+  if(sum>lastSum&&sum-lastSum<3&&phase!=='lobby'){
+    const cc=[TC[goalInfo?goalInfo.team:0],'#ffffff','#ffe14d'];
+    for(let i=0;i<70;i++){const a=Math.random()*6.283, v=2+Math.random()*6; fx.push({x:ball.x,y:ball.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,l:60+Math.random()*30,c:cc[i%3]})}
+  }
+  lastSum=sum;
+  fx.forEach(q=>{q.x+=q.vx; q.y+=q.vy; q.vy+=.15; q.vx*=.99; q.l--; ctx.globalAlpha=Math.max(0,Math.min(1,q.l/30)); ctx.fillStyle=q.c; ctx.fillRect(q.x,q.y,6,4)});
+  ctx.globalAlpha=1; fx=fx.filter(q=>q.l>0);
+  ctx.restore();
+  drawHud();
+}
+// ---- HUD: placar, cronômetro e avisos de gol, fim de jogo e pausa ----
+function rr(x,y,w,h,r){ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath()}
+const inkOn=c=>{const n=parseInt(String(c).slice(1),16)||0; return (.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))>160?'#111':'#fff'};   // texto claro ou escuro, conforme a cor de fundo
+function drawHud(){
+  const cx=cv.width/2, cy=cv.height/2, tl=Math.max(0,Math.ceil(timeLeft)), mm=Math.floor(tl/60)+':'+String(tl%60).padStart(2,'0');
+  const low=phase==='playing'&&tl<=30&&tl>0, L=cx-190, T=14, Hh=64;
+  ctx.save(); ctx.textAlign='center'; ctx.textBaseline='middle';
+  rr(L,T,380,Hh,16); ctx.fillStyle='rgba(10,20,15,.66)'; ctx.fill();
+  ctx.save(); rr(L,T,380,Hh,16); ctx.clip(); ctx.fillStyle=TC[0]; ctx.fillRect(L,T,100,Hh); ctx.fillStyle=TC[1]; ctx.fillRect(L+280,T,100,Hh); ctx.restore();
+  ctx.font='800 40px system-ui,sans-serif';
+  ctx.fillStyle=inkOn(TC[0]); ctx.fillText(score[0],L+50,T+Hh/2+2);
+  ctx.fillStyle=inkOn(TC[1]); ctx.fillText(score[1],L+330,T+Hh/2+2);
+  ctx.font='700 30px system-ui,sans-serif'; ctx.fillStyle=(low&&Math.floor(performance.now()/400)%2)?'#ff5252':'#fff'; ctx.fillText(mm,cx,T+Hh/2-5);
+  ctx.font='600 12px system-ui,sans-serif'; ctx.fillStyle='rgba(255,255,255,.75)'; ctx.fillText(phase==='lobby'?'AGUARDANDO':phase==='ended'?'FIM':'TEMPO',cx,T+Hh/2+20);
+  ctx.font='600 13px system-ui,sans-serif'; ctx.fillStyle='#fff';
+  ctx.fillText(TN[0],L+50,T+Hh+14); ctx.fillText(TN[1],L+330,T+Hh+14);
+  const banner=(titulo,sub,cor)=>{
+    rr(cx-270,cy-72,540,sub?144:104,22); ctx.fillStyle=cor; ctx.globalAlpha=.92; ctx.fill(); ctx.globalAlpha=1;
+    ctx.fillStyle=inkOn(cor); ctx.font='800 54px system-ui,sans-serif'; ctx.fillText(titulo,cx,cy-(sub?22:0));
+    if(sub){ctx.font='600 22px system-ui,sans-serif'; ctx.fillText(sub,cx,cy+34)}
+  };
+  if(winner>=0)banner(winner===2?'EMPATE!':TN[winner]+' venceu!',score[0]+' x '+score[1]+' · chutes '+kicks[0]+' x '+kicks[1],winner===2?'#607d8b':TC[winner]);
+  else if(pause>0&&goalInfo)banner('GOL!','Gol do '+TN[goalInfo.team]+(goalInfo.nick?' · '+(goalInfo.og?'gol contra de ':'')+goalInfo.nick:''),TC[goalInfo.team]);
+  if(paused){ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,0,cv.width,cv.height); ctx.fillStyle='#fff'; ctx.font='800 56px system-ui,sans-serif'; ctx.fillText('PAUSADO',cx,cy-10); ctx.font='600 20px system-ui,sans-serif'; ctx.fillText('Aperte '+nmList(BIND.g.pause)+' para continuar',cx,cy+36)}
+  ctx.restore();
+}
+
+// ---- 8. Botões e laço principal ----
+const dica=document.getElementById('dica');
+function setModo(){
+  document.getElementById('modo').textContent='Modo: '+(two?'2 jogadores':'contra o robô');
+  refreshHint();
+}
+document.getElementById('modo').onclick=()=>{two=!two;setModo();build(teamN);restart()};
+document.getElementById('novo').onclick=restart;
+['acc','kick','fric'].forEach(k=>{
+  const el=document.getElementById(k);
+  el.oninput=()=>{cfg[k]=+el.value; el.blur()}; // blur: o teclado volta a controlar o jogo
+});
+const bs=document.getElementById('bsize');
+bs.oninput=()=>{ball.r=+bs.value; bs.blur()}; // o raio da bola muda na hora
+// campos numéricos ao lado de cada controle, para digitar o valor exato
+[['acc',v=>cfg.acc=v],['kick',v=>cfg.kick=v],['fric',v=>cfg.fric=v],['bsize',v=>ball.r=v],['psize',v=>{psz=v;p.forEach(o=>o.r=v)}],['nteam',v=>{teamN=Math.min(8,Math.max(1,Math.round(v)));build(teamN);restart()}],['gh',v=>GH=v],['gd',v=>GD=v],['kslow',v=>cfg.kslow=v],['hit',v=>cfg.hit=v],['rnd',v=>cfg.rnd=v],['burst',v=>cfg.burst=v],['duel',v=>cfg.duel=v],['mins',v=>{cfg.mins=v; if(phase!=='playing')timeLeft=v*60}],['slimit',v=>cfg.slimit=v]].forEach(([id,set])=>{
+  const r=document.getElementById(id), n=document.createElement('input');
+  n.type='number'; n.step='any'; n.value=r.value; n.style.width='72px';
+  r.after(n);
+  r.addEventListener('input',()=>{n.value=r.value; set(+r.value)});
+  n.addEventListener('input',()=>{const v=parseFloat(n.value); if(v>0||(v===0&&(id==='rnd'||id==='burst'||id==='duel'||id==='slimit'))){set(v); r.value=v}});
+  n.addEventListener('keydown',e=>{if(e.key==='Enter')n.blur()});
+});
+// ---- 9. Menu e salas online (WebRTC com PeerJS; o anfitrião roda o jogo) ----
+let net=null, peer=null, nick='';
+const DB_URL='';   // cole aqui a URL do Firebase Realtime Database (veja as instruções)
+const PRE='fbotao-';                      // prefixo para o código da sala não colidir com outros apps
+const $=id=>document.getElementById(id);
+const view=g=>{$('menu').hidden=g;$('game').hidden=!g};
+function inputNet(){
+  const k=a=>kd(BIND.p1[a]);
+  return {dx:(k('right')?1:0)-(k('left')?1:0)+tch.dx, dy:(k('down')?1:0)-(k('up')?1:0)+tch.dy, kick:k('kick')||tch.kick};
+}
+$('nick').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('go').onclick=()=>{
+  nick=($('nick').value.trim()||'Jogador').slice(0,12);
+  $('s1').hidden=true; $('s2').hidden=false; $('hi').textContent='Olá, '+nick+'!'; listRooms();
+  if(typeof Peer==='undefined')$('rmsg').textContent='Não foi possível carregar o módulo online. Você pode jogar sozinho.';
+};
+$('solo').onclick=()=>{net=null;paused=false;phase='playing';build(teamN);restart();view(true)};
+$('sair').onclick=()=>leave();
+$('mk').onclick=()=>start(Math.random().toString(36).slice(2,7).toUpperCase(),true,($('rname').value.trim()||nick+' sala').slice(0,16));
+$('jn').onclick=()=>{const c=$('rcode').value.toUpperCase().replace(/[^A-Z0-9]/g,''); if(c)start(c,false)};
+
+function start(code,host,title){
+  if(typeof Peer==='undefined'){$('rmsg').textContent='Módulo online indisponível.';return}
+  $('rmsg').textContent='Conectando...';
+  net={code,host,title,conns:{},order:[],team:{},banned:new Set(),nicks:{},inp:{},me:null,st:null,f:0,t:0,ok:false,conn:null};
+  const pr=peer=host?new Peer(PRE+code):new Peer();
+  pr.on('error',e=>leave(e.type==='peer-unavailable'?'Sala não encontrada.'
+    :e.type==='unavailable-id'?'Esse código já está em uso. Tente de novo.':'Erro de conexão ('+e.type+').'));
+  // se o servidor de salas não responder em 10 s, avisa em vez de ficar em "Conectando..."
+  setTimeout(()=>{if(net&&!net.me)leave('Não consegui falar com o servidor de salas (PeerJS). Confira a internet e se o jogo está aberto a partir de um site hospedado, não dentro do Claude nem como arquivo local.')},10000);
+  pr.on('open',id=>{
+    if(!net)return;
+    net.me=id;
+    if(host){net.nicks[id]=nick; ready(); syncOrder(); beat(); net.hb=setInterval(beat,10000)}
+    else{
+      const c=net.conn=pr.connect(PRE+code,{reliable:false});   // sem espera de reenvio: melhor para jogo
+      c.on('open',()=>{net.ok=true; c.send({t:'hi',nick}); ready()});
+      c.on('data',d=>{if(!net||!d)return; if(d.t==='kick'){leave('Você foi expulso da sala pelo anfitrião.'); return}
+      if(d.t==='chat')addChat(String(d.n||'').slice(0,12),String(d.m||'').slice(0,80)); else net.st=d});
+      c.on('close',()=>{if(net)leave('A sala foi fechada.')});
+      setTimeout(()=>{if(net&&!net.ok)leave('Sala não encontrada ou sem resposta.')},12000);
+    }
+  });
+  if(host)pr.on('connection',c=>{
+    if(!net||Object.keys(net.conns).length>=15){c.close();return}
+    c.on('open',()=>{if(net){net.conns[c.peer]=c; syncOrder()}});
+    c.on('data',d=>{
+      if(!net||!d)return;
+      if(d.t==='hi'){
+        const nk=String(d.nick||'Jogador').slice(0,12);
+        if(net.banned.has(nk.toLowerCase())){try{c.send({t:'kick'})}catch(e){} setTimeout(()=>{try{c.close()}catch(e){}},300); return}   // apelido expulso não volta
+        net.nicks[c.peer]=nk; chatAll('Sala',nk+' entrou');
+      }
+      if(d.t==='in'&&Array.isArray(d.i))net.inp[c.peer]={dx:+d.i[0]||0,dy:+d.i[1]||0,kick:!!d.i[2]};
+      if(d.t==='chat'){const m=String(d.m||'').trim().slice(0,80); if(m)chatAll(net.nicks[c.peer]||'Jogador',m)}
+    });
+    c.on('close',()=>{if(net){const nn=net.nicks[c.peer]; delete net.conns[c.peer]; delete net.inp[c.peer]; syncOrder(); if(nn&&!net.banned.has(nn.toLowerCase()))chatAll('Sala',nn+' saiu')}});
+  });
+}
+function ready(){
+  phase='lobby'; build(teamN); restart();
+  $('modo').hidden=true; $('ajustes').hidden=!net.host; $('chatb').hidden=false; $('novo').hidden=!net.host; $('parar').hidden=!net.host;
+  refreshHint();
+  view(true);
+}
+function leave(msg){
+  if(net&&net.host){clearInterval(net.hb); dbDel(net.code)}
+  if(peer){try{peer.destroy()}catch(e){} peer=null}
+  net=null; $('modo').hidden=false; $('ajustes').hidden=false; $('chatb').hidden=true; $('novo').hidden=false; $('parar').hidden=true; $('msgs').textContent=''; closeChat(); setMap(+$('mapa').value); paused=false; setModo(); phase='playing';
+  build(teamN); restart(); view(false);
+  $('rmsg').textContent=msg||'';
+}
+// o anfitrião mantém a ordem de chegada: a vaga k é do k-ésimo humano
+function syncOrder(){
+  if(!net||!net.host)return;
+  const o=[net.me,...Object.keys(net.conns)];
+  if(o.join()===net.order.join())return;
+  net.order=o;
+  o.forEach(id=>{if(net.team[id]===undefined)net.team[id]=(id===net.me?0:-1)});   // o anfitrião entra no vermelho; os outros, como espectadores
+  Object.keys(net.team).forEach(id=>{if(!o.includes(id))delete net.team[id]});
+  build(teamN); reset(); beat();
+}
+// o anfitrião envia o estado do jogo
+function snap(){
+  p.forEach(o=>{o.nick=(o.peer&&net.nicks[o.peer])||''});
+  return {p:p.map(o=>[Math.round(o.x),Math.round(o.y),o.kick?1:0,o.team,o.human?1:0,o.nick,o.flash|0]),
+          b:[Math.round(ball.x),Math.round(ball.y)], s:score, w:winner, g:pause>0?1:0, c:[psz,ball.r,GH,GD], m:mapIdx, gi:(pause>0&&goalInfo)?[goalInfo.team,goalInfo.nick,goalInfo.og?1:0]:0, kk:kicks, tn:TN, sd:mapSeed, mt:mapT, k:[COL.t[0],COL.t[1],COL.b[0]||COL.t[0],COL.b[1]||COL.t[1]], f:(ball.fd?-1:1)*(ball.flash|0),
+          ph:phase==='lobby'?0:phase==='ended'?2:1, t:Math.ceil(timeLeft), cf:[cfg.mins,cfg.slimit], L:phase==='playing'?0:lnames()};
+}
+// os outros jogadores só desenham o que o anfitrião enviou
+function applySt(){
+  const s=net.st; if(!s||!Array.isArray(s.p))return;
+  const ps0=score[0]+score[1], ph0=phase, fl0=ball.flash|0;
+  while(p.length>s.p.length)p.pop();
+  s.p.forEach((t,i)=>{
+    const o=p[i]||(p[i]={x:t[0],y:t[1],vx:0,vy:0});
+    o.x+=(t[0]-o.x)*.6; o.y+=(t[1]-o.y)*.6;
+    if(t[2]&&!o.kick&&net.seen&&Math.hypot(t[0]-ball.x,t[1]-ball.y)<o.r+ball.r+12)sfx('kick');
+    o.kick=!!t[2]; o.team=t[3]; o.human=!!t[4]; o.nick=String(t[5]||''); o.flash=t[6]|0;
+    o.color=colorFrom(s.k,t[3],!!t[4]); o.r=s.c[0];
+  });
+  ball.x+=(s.b[0]-ball.x)*.6; ball.y+=(s.b[1]-ball.y)*.6; ball.r=s.c[1]; GH=s.c[2]; GD=s.c[3]||GD;
+  score=s.s; winner=s.w; pause=s.g?1:0; {const mi=MAPS[s.m]?s.m:0; if(mi!==mapIdx||(s.sd|0)!==mapSeed)setMap(mi,s.sd|0)}
+  if(s.mt!==net.lmt){mapT=s.mt|0; net.lmt=s.mt}else mapT++;
+  if(Array.isArray(s.k)&&JSON.stringify(s.k)!==net.kk){net.kk=JSON.stringify(s.k); setVars(s.k[0],s.k[1]); TC=[hexOk(s.k[0])?s.k[0]:TC[0],hexOk(s.k[1])?s.k[1]:TC[1]]} ball.flash=Math.abs(s.f|0); ball.fd=(s.f|0)<0;
+  phase=['lobby','playing','ended'][s.ph|0]||'playing'; timeLeft=+s.t||0; net.L=s.L||null; net.cf=s.cf||null;
+  goalInfo=Array.isArray(s.gi)?{team:s.gi[0]|0,nick:String(s.gi[1]||'').slice(0,12),og:!!s.gi[2]}:null;
+  if(Array.isArray(s.kk))kicks=[s.kk[0]|0,s.kk[1]|0];
+  if(Array.isArray(s.tn))TN=[String(s.tn[0]).slice(0,12),String(s.tn[1]).slice(0,12)];
+  if(net.seen){if(score[0]+score[1]>ps0)sfx('goal'); if(phase==='ended'&&ph0!=='ended')sfx('end'); if((ball.flash|0)>0&&fl0===0)sfx('burst')}
+  net.seen=true;
+}
+let lastIn='';
+function sendNet(){
+  if(!net)return;
+  if(net.host){
+    if(++net.f%2===0){const s=snap(); Object.values(net.conns).forEach(c=>{if(c.open)c.send(s)})}
+  }else if(net.ok){
+    const c=inputNet(), k=[Math.round(c.dx*100)/100,Math.round(c.dy*100)/100,c.kick?1:0], j=k.join();
+    if(j!==lastIn||++net.t%6===0){lastIn=j; net.conn.send({t:'in',i:k})}   // reenvia de vez em quando
+  }
+}
+// ---- 10. Celular: joystick e botão de chute (aparecem só em telas de toque) ----
+if(matchMedia('(pointer:coarse)').matches)$('pad').hidden=false;   // o painel 'Controles do celular' também só aparece em telas de toque
+(function(){
+  const joy=$('joy'), knob=$('knob'), kk=$('kk');
+  const move=e=>{
+    const r=joy.getBoundingClientRect(), R=(r.width-knob.offsetWidth)/2;   // alcance do joystick depende do tamanho escolhido
+    let x=e.clientX-(r.left+r.width/2), y=e.clientY-(r.top+r.height/2);
+    const d=Math.hypot(x,y); if(d>R){x*=R/d; y*=R/d}
+    knob.style.transform='translate('+x+'px,'+y+'px)';
+    if(Math.hypot(x,y)<R*.2){tch.dx=tch.dy=0}else{tch.dx=x/R; tch.dy=y/R}
+  };
+  const stop=()=>{tch.dx=tch.dy=0; knob.style.transform='translate(0,0)'};
+  joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId); move(e)};
+  joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))move(e)};
+  joy.onpointerup=joy.onpointercancel=stop;
+  kk.onpointerdown=e=>{kk.setPointerCapture(e.pointerId); tch.kick=true; kk.classList.add('on')};
+  kk.onpointerup=kk.onpointercancel=()=>{tch.kick=false; kk.classList.remove('on')};
+})();
+
+// ---- 11. Chat: Enter abre, Enter envia, Esc fecha (o anfitrião repassa as mensagens) ----
+function addChat(n,m){
+  const d=document.createElement('div'); d.textContent=n+': '+m;   // textContent: texto dos outros nunca vira HTML
+  const box=$('msgs'); box.append(d);
+  while(box.children.length>6)box.firstChild.remove();
+  setTimeout(()=>d.remove(),12000);
+}
+function chatAll(n,m){
+  addChat(n,m);
+  Object.values(net.conns).forEach(c=>{if(c.open)c.send({t:'chat',n,m})});
+}
+function openChat(){
+  if(!net)return;
+  const i=$('cin'); i.hidden=false; i.value='';
+  for(const k in keys)keys[k]=false; tch.dx=tch.dy=0;   // solta as teclas do jogo
+  i.focus();
+}
+function closeChat(){const i=$('cin'); i.hidden=true; i.blur()}
+function sendChat(m){
+  m=m.trim().slice(0,80); if(!m||!net)return;
+  if(net.host)chatAll(nick,m); else if(net.ok)net.conn.send({t:'chat',m});
+}
+$('cin').onkeydown=e=>{
+  if(e.key==='Enter'){sendChat($('cin').value); closeChat()}
+  else if(e.key==='Escape')closeChat();
+};
+$('chatb').onclick=openChat;
+addEventListener('keydown',e=>{
+  if(BIND.g.chat.includes(e.code)&&net&&e.target.type!=='text'){e.preventDefault(); openChat()}
+});
+// ---- 12. Lista de salas (Firebase Realtime Database, via REST) ----
+const DB=DB_URL.trim().replace(/\/$/,'');
+async function dbPut(code,data){
+  if(!DB)return;
+  try{await fetch(DB+'/rooms/'+code+'.json',{method:'PUT',body:JSON.stringify(data)})}catch(e){}
+}
+async function dbDel(code){
+  if(!DB)return;
+  try{await fetch(DB+'/rooms/'+code+'.json',{method:'DELETE',keepalive:true})}catch(e){}
+}
+// o anfitrião "dá sinal de vida" a cada 10 s; salas sem sinal somem da lista
+function beat(){
+  if(net&&net.host)dbPut(net.code,{name:net.title||'Sala',host:nick,n:Math.max(net.order.length,1),ph:phase==='playing'?1:0,t:Date.now()});
+}
+async function listRooms(){
+  if(net||$('menu').hidden||$('s2').hidden)return;
+  if(!DB){$('rmsg').textContent='Lista de salas não configurada. Entre por código.';return}
+  try{
+    const d=(await (await fetch(DB+'/rooms.json')).json())||{};
+    if(net)return;
+    const now=Date.now(), box=$('rooms'); box.textContent='';
+    const rows=Object.entries(d).filter(([k,v])=>v&&now-v.t<45000).sort((a,b)=>b[1].t-a[1].t).slice(0,12);
+    $('rmsg').textContent=rows.length?'':'Nenhuma sala aberta. Crie a primeira!';
+    rows.forEach(([k,v])=>{
+      const code=String(k).replace(/[^A-Za-z0-9]/g,'');
+      const row=document.createElement('div'); row.className='room';
+      const s=document.createElement('span');
+      s.textContent=String(v.name||'Sala').slice(0,16)+' ('+(+v.n||1)+'/16) · '+(v.ph?'em partida':'aguardando');
+      const b=document.createElement('button'); b.textContent='Entrar';
+      b.onclick=()=>start(code,false);
+      row.append(s,b); box.append(row);
+    });
+  }catch(e){$('rmsg').textContent='Não consegui carregar a lista de salas.'}
+}
+setInterval(listRooms,4000);
+// fechar a página: sai da sala na hora (o anfitrião sai e a sala fecha)
+addEventListener('pagehide',()=>{
+  if(!net)return;
+  if(net.host)dbDel(net.code);
+  try{Object.values(net.conns||{}).forEach(c=>c.close()); if(net.conn)net.conn.close(); if(peer)peer.destroy()}catch(e){}
+});
+// minimizar ou trocar de aba: depois de 5 segundos escondido, sai da sala
+let hideT=null;
+document.addEventListener('visibilitychange',()=>{
+  clearTimeout(hideT);
+  if(net&&document.hidden)hideT=setTimeout(()=>{if(net&&document.hidden)leave('Você saiu da sala porque o jogo foi minimizado.')},5000);
+});
+// ---- 13. Seletor de mapa (no painel de ajustes) ----
+MAPS.forEach((m,i)=>{const o=document.createElement('option'); o.value=i; o.textContent=m.n; $('mapa').append(o)});
+$('mapa').onchange=()=>{setMap(+$('mapa').value); restart()};
+// ---- 14. Sala (lobby) e partida com tempo ----
+function endMatch(){winner=score[0]>score[1]?0:score[1]>score[0]?1:2; phase='ended'; sfx('end')}   // 2 = empate
+function computeL(){   // quem está em cada coluna (só o anfitrião sabe os ids)
+  const L={r:[],s:[],b:[]};
+  net.order.forEach(id=>{(net.team[id]===0?L.r:net.team[id]===1?L.b:L.s).push([id,net.nicks[id]||'Jogador'])});
+  return L;
+}
+function lnames(){const L=computeL(), f=x=>(x[0]===net.me?'★ ':'')+x[1]; return {r:L.r.map(f),s:L.s.map(f),b:L.b.map(f)}}   // ★ = anfitrião
+function startMatch(){phase='playing'; restart(); build(teamN); reset(); beat()}
+function backToLobby(){phase='lobby'; restart(); build(teamN); reset(); beat()}
+const canEdit=()=>net&&net.host&&phase==='lobby';
+function setTeam(id,t){if(!canEdit()||!id)return; net.team[id]=t; build(teamN); reset()}
+let sel=null, lsig='';
+document.querySelectorAll('#lbh [data-t]').forEach(b=>{b.onclick=()=>setTeam(sel,+b.dataset.t)});
+$('lauto').onclick=()=>{   // distribui os espectadores entre os dois times
+  if(!canEdit())return;
+  const c=[0,0]; net.order.forEach(id=>{if(net.team[id]===0||net.team[id]===1)c[net.team[id]]++});
+  net.order.forEach(id=>{if(net.team[id]===-1||net.team[id]===undefined){const t=c[0]<=c[1]?0:1; net.team[id]=t; c[t]++}});
+  build(teamN); reset();
+};
+$('lrand').onclick=()=>{   // sorteia todo mundo
+  if(!canEdit())return;
+  net.order.slice().sort(()=>Math.random()-.5).forEach((id,i)=>{net.team[id]=i%2});
+  build(teamN); reset();
+};
+$('lreset').onclick=()=>{if(!canEdit())return; net.order.forEach(id=>{net.team[id]=-1}); build(teamN); reset()};
+$('lstart').onclick=()=>{
+  if(phase==='lobby'){if(canEdit())startMatch()}
+  else if(net){if(net.host)backToLobby()}
+  else restart();    // solo: jogar de novo
+};
+function kickPeer(id){   // o anfitrião expulsa um jogador da sala
+  const c=net.conns[id]; if(!c)return;
+  const nome=net.nicks[id]||'Jogador';
+  net.banned.add(nome.toLowerCase());
+  try{c.send({t:'kick'})}catch(e){}
+  setTimeout(()=>{try{c.close()}catch(e){}},300);
+  if(sel===id)sel=null;
+  chatAll('Sala',nome+' foi expulso.');
+}
+$('lkick').onclick=()=>{if(canEdit()&&sel&&sel!==net.me&&net.conns[sel])kickPeer(sel)};
+$('parar').onclick=()=>{if(net&&net.host)backToLobby()};
+function fillList(el,arr,click){
+  el.textContent=''; el.className='lst'+(click?' h':'');
+  arr.forEach(([id,n])=>{
+    const d=document.createElement('div'); d.textContent=n;
+    if(click&&id){d.onclick=()=>{sel=id; lsig=''}; if(id===sel)d.className='on'}
+    el.append(d);
+  });
+}
+function lobbyUpdate(){
+  const box=$('lobby'), show=net?phase!=='playing':phase==='ended';
+  box.hidden=!show; if(!show)return;
+  const host=!net||net.host, lob=phase==='lobby';
+  let L=null;
+  if(net){
+    if(net.host){L=computeL(); ['r','s','b'].forEach(k=>{L[k]=L[k].map(([id,n])=>[id,(id===net.me?'★ ':'')+n+(id===net.me?' (você)':'')])})}
+    else if(net.L){const m=n=>[null,String(n)+(String(n).replace('★ ','')===nick?' (você)':'')]; L={r:net.L.r.map(m),s:net.L.s.map(m),b:net.L.b.map(m)}}
+  }
+  const cf=net&&!net.host?net.cf:[cfg.mins,cfg.slimit];
+  const sig=JSON.stringify([phase,winner,score,L,sel,cf,mapIdx,host,TN,kicks]);
+  if(sig===lsig)return; lsig=sig;
+  const res=winner===2?'Empate':(winner===0||winner===1)?TN[winner]+' venceu':'';
+  $('lbt').textContent=phase==='ended'?'Fim de jogo: '+res+' ('+score[0]+' x '+score[1]+') · chutes '+kicks[0]+' x '+kicks[1]:'Sala '+(net?net.code:'')+((net&&net.title)?' · '+net.title:'');
+  $('lcols').hidden=!L;
+  $('lh0').textContent=TN[0]+(L?' ('+L.r.length+')':''); $('lh1').textContent=TN[1]+(L?' ('+L.b.length+')':'');
+  if(L){const ed=host&&lob; fillList($('lr'),L.r,ed); fillList($('ls'),L.s,ed); fillList($('lb'),L.b,ed)}
+  $('lbh').hidden=!(net&&net.host&&lob);
+  $('linfo').textContent=cf?'Tempo: '+cf[0]+' min · Limite de gols: '+(cf[1]||'sem limite')+' · Mapa: '+MAPS[mapIdx].n:'';
+  $('lstart').hidden=!host;
+  $('lstart').textContent=lob?'Iniciar partida':(net?'Voltar para a sala':'Jogar de novo');
+  $('lmsg').textContent=host?(lob?'Clique num nome e use os botões para mudar de equipe.':''):(lob?'Aguardando o anfitrião iniciar a partida...':'Aguardando o anfitrião voltar para a sala...');
+}
+// ---- 15. IA dos bots: rede neural que copia o bot clássico e depois melhora jogando ----
+const NI=13, NH=12, NO=3, NW=(NI+1)*NH+(NH+1)*NO, OB=(NI+1)*NH;   // 13 entradas, 12 neurônios, 3 saídas (x, y, chute)
+let botMode='classico', brain=null, brainGen=0, brainBest=0, training=false, savedMode='classico', TR=null;
+function gauss(){let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+// o bot enxerga o jogo "de frente para o gol que ataca": a mesma rede serve para vermelho e azul
+function feats(o){
+  const a=o.team?-1:1, gx=o.team?0:W, ox=o.team?W:0;
+  let opp=null, od=1e9;
+  p.forEach(q=>{if(q.team!==o.team){const d=Math.hypot(q.x-o.x,q.y-o.y); if(d<od){od=d; opp=q}}});
+  return [(ball.x-o.x)*a/W,(ball.y-o.y)/H,ball.vx*a/10,ball.vy/10,o.vx*a/3,o.vy/3,
+          (gx-o.x)*a/W,(H/2-o.y)/H,(ox-o.x)*a/W,Math.hypot(ball.x-o.x,ball.y-o.y)/W,(gx-ball.x)*a/W,
+          opp?(opp.x-o.x)*a/W:0, opp?(opp.y-o.y)/H:0];
+}
+function think(w,f){   // passa as entradas pela rede
+  const h=new Array(NH), out=[0,0,0];
+  for(let j=0;j<NH;j++){let s=w[j*(NI+1)]; for(let i=0;i<NI;i++)s+=w[j*(NI+1)+1+i]*f[i]; h[j]=Math.tanh(s)}
+  for(let k=0;k<NO;k++){let s=w[OB+k*(NH+1)]; for(let j=0;j<NH;j++)s+=w[OB+k*(NH+1)+1+j]*h[j]; out[k]=s}
+  return out;
+}
+function brainAct(o,w){
+  const a=o.team?-1:1, y=think(w,feats(o)), dz=v=>Math.abs(v)<.2?0:v;   // zona morta: perto de zero o bot para
+  return {dx:dz(Math.tanh(y[0]))*a, dy:dz(Math.tanh(y[1])), kick:y[2]>0};
+}
+function saveBrain(){try{localStorage.setItem('fbotao-ia',JSON.stringify({w:Array.from(brain),g:brainGen,b:brainBest}))}catch(e){}}
+function loadBrain(){
+  try{const d=JSON.parse(localStorage.getItem('fbotao-ia')||'null');
+    if(d&&Array.isArray(d.w)&&d.w.length===NW&&d.w.every(x=>typeof x==='number')){brain=d.w; brainGen=d.g|0; brainBest=+d.b||0; botMode='ia'}}catch(e){}
+}
+function iaStatus(){
+  $('iast').textContent=training?(TR&&TR.gen>=0?'Treinando… geração '+(TR.gen+1)+' ('+TR.i+'/'+TR.pop.length+')':'Preparando…')
+    :(brain?'IA pronta: '+brainGen+' gerações de treino':'IA ainda não treinada.');
+}
+// ---- passo 1: aprender copiando o bot clássico (aprendizado supervisionado, retropropagação) ----
+function collectData(nm,steps){
+  const data=[]; phase='playing'; training=true; botMode='classico';
+  for(let n=0;n<nm;n++){
+    build(1); restart(); phase='playing'; two=false;
+    p.forEach(o=>{o.human=false; o.w=null; o.x+=Math.random()*240-120; o.y+=Math.random()*240-120});
+    ball.x=80+Math.random()*(W-160); ball.y=60+Math.random()*(H-120); ball.vx=Math.random()*8-4; ball.vy=Math.random()*8-4;
+    for(let i=0;i<steps;i++){
+      p.forEach(o=>{   // amostra de 7 em 7 quadros e todos os quadros em que está perto da bola (onde o chute importa)
+        const perto=Math.hypot(ball.x-o.x,ball.y-o.y)<o.r+ball.r+30;
+        if(i%7===0||perto){const c=ai(o), a=o.team?-1:1; data.push([feats(o),[c.dx*a,c.dy,c.kick?1:-1]])}
+      });
+      step();
+    }
+  }
+  return data;
+}
+function fitSup(w,data,epochs,lr){
+  for(let ep=0;ep<epochs;ep++){
+    for(let n=data.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1)); [data[n],data[j]]=[data[j],data[n]]}
+    const l=lr*(1-ep/epochs*.8);
+    for(const [f,t] of data){
+      const h=new Array(NH), d=[0,0,0], dh=new Array(NH).fill(0);
+      for(let j=0;j<NH;j++){let s=w[j*(NI+1)]; for(let i=0;i<NI;i++)s+=w[j*(NI+1)+1+i]*f[i]; h[j]=Math.tanh(s)}
+      for(let k=0;k<NO;k++){let s=w[OB+k*(NH+1)]; for(let j=0;j<NH;j++)s+=w[OB+k*(NH+1)+1+j]*h[j]; const y=Math.tanh(s); d[k]=(y-t[k])*(1-y*y)*(k===2&&t[2]>0?12:1)}   // chutes são raros: pesam mais no erro
+      for(let k=0;k<NO;k++){
+        for(let j=0;j<NH;j++){dh[j]+=d[k]*w[OB+k*(NH+1)+1+j]; w[OB+k*(NH+1)+1+j]-=l*d[k]*h[j]}
+        w[OB+k*(NH+1)]-=l*d[k];
+      }
+      for(let j=0;j<NH;j++){const g=dh[j]*(1-h[j]*h[j]); w[j*(NI+1)]-=l*g; for(let i=0;i<NI;i++)w[j*(NI+1)+1+i]-=l*g*f[i]}
+    }
+  }
+}
+function imitate(){
+  const data=collectData(40,900), w=Array.from({length:NW},()=>gauss()*.3);
+  fitSup(w,data,30,.06);
+  return w;
+}
+// ---- passo 2: melhorar jogando (evolução): 24 indivíduos por geração, 4 partidas 1x1 cada ----
+function trainStart(){
+  if(net||training)return;
+  savedMode=botMode; botMode='classico'; training=true;
+  if(!brain){brain=imitate(); brainGen=0; brainBest=0; saveBrain()}
+  TR={gen:brainGen,pop:[],fit:[],i:0,leg:0,champ:brain.slice(),m:null};
+  for(let k=0;k<24;k++)TR.pop.push(k<6?brain.slice():brain.map(x=>x+gauss()*.03));
+  trainMatch();
+}
+function trainStop(){
+  training=false; botMode=brain?'ia':savedMode; $('botmode').value=botMode;
+  phase='playing'; restart(); build(teamN); iaStatus();
+}
+function trainMatch(){
+  // pernas 0 e 1: contra o bot clássico (vermelho e azul); pernas 2 e 3: contra o campeão (a IA jogando contra si mesma) depois da 10ª geração
+  const side=TR.leg%2, vsChamp=TR.leg>=2&&TR.gen>=10;
+  phase='playing'; build(1); restart(); phase='playing'; two=false;
+  p.forEach(o=>{o.human=false; o.w=null; o.y+=Math.random()*160-80});
+  p[side].w=TR.pop[TR.i]; p[1-side].w=vsChamp?TR.champ:null;
+  ball.x=W/2+Math.random()*120-60; ball.y=H/2+Math.random()*120-60; ball.vx=Math.random()*6-3; ball.vy=Math.random()*6-3;
+  TR.m={side,steps:0,fit:0,px:ball.x,sc:[0,0]};
+}
+function endGen(){
+  const idx=TR.pop.map((_,k)=>k).sort((x,y)=>TR.fit[y]-TR.fit[x]), best=idx[0];
+  brain=TR.pop[best].slice(); brainGen=++TR.gen; brainBest=TR.fit[best]/4; TR.champ=brain.slice(); saveBrain();
+  const elite=idx.slice(0,6).map(k=>TR.pop[k]), sg=Math.max(.01,.05*Math.pow(.98,TR.gen));
+  const next=elite.map(w=>w.slice());
+  while(next.length<24){const par=elite[Math.floor(Math.random()*elite.length)]; next.push(par.map(x=>x+gauss()*sg))}
+  TR.pop=next; TR.fit=[]; TR.i=0; TR.leg=0;
+}
+function trainTick(ms){
+  const t0=performance.now(); let n=0;
+  while(training){
+    const m=TR.m, a=m.side?-1:1, me=p[m.side];
+    step(); m.steps++;
+    m.fit+=(ball.x-m.px)*a*.05; m.px=ball.x;                 // bola avançando para o gol adversário
+    const d=Math.hypot(ball.x-me.x,ball.y-me.y);
+    m.fit+=.01*(1-Math.min(1,d/(W/2)));                      // ficar perto da bola
+    if(d<me.r+ball.r+3)m.fit+=.03;                           // tocar na bola
+    if(score[m.side]>m.sc[m.side]){m.fit+=8; m.sc[m.side]=score[m.side]}
+    if(score[1-m.side]>m.sc[1-m.side]){m.fit-=5; m.sc[1-m.side]=score[1-m.side]}
+    if(m.steps>=900){
+      TR.fit[TR.i]=(TR.fit[TR.i]||0)+m.fit;
+      if(++TR.leg>=4){TR.leg=0; TR.i++; if(TR.i>=TR.pop.length)endGen()}
+      trainMatch();
+    }
+    if(++n%64===0&&performance.now()-t0>ms)break;
+  }
+  iaStatus();
+}
+$('treinar').onclick=()=>{
+  if(net){$('iast').textContent='O treino só funciona no modo sozinho.'; return}
+  if(training)trainStop(); else trainStart();
+  $('treinar').textContent=training?'Parar treino':'Treinar IA'; iaStatus();
+};
+$('rzia').onclick=()=>{
+  if(training)return;
+  brain=null; brainGen=0; brainBest=0; botMode='classico'; $('botmode').value='classico';
+  try{localStorage.removeItem('fbotao-ia')}catch(e){}
+  iaStatus();
+};
+$('botmode').onchange=()=>{
+  if($('botmode').value==='ia'&&!brain){$('botmode').value='classico'; $('iast').textContent='Treine a IA primeiro.'; return}
+  botMode=$('botmode').value;
+};
+loadBrain(); $('botmode').value=botMode; iaStatus();
+// ---- 16. Mapas (obstáculos, zonas, bumpers, obstáculos móveis) e cores ----
+function bump(ob,q,f){const dx=q.x-ob.x,dy=q.y-ob.y,d=Math.hypot(dx,dy)||1; if(d<ob.r+q.r+2){q.vx+=dx/d*f; q.vy+=dy/d*f}}   // bumper empurra, como num pinball
+function rcol(o,rc,e){   // círculo contra retângulo fixo
+  const cx=Math.max(rc.x,Math.min(o.x,rc.x+rc.w)), cy=Math.max(rc.y,Math.min(o.y,rc.y+rc.h));
+  const dx=o.x-cx, dy=o.y-cy, d=Math.hypot(dx,dy); let nx,ny,pen;
+  if(d>0){if(d>=o.r)return; nx=dx/d; ny=dy/d; pen=o.r-d}
+  else{   // centro dentro do retângulo: sai pelo lado mais perto
+    const l=o.x-rc.x, r=rc.x+rc.w-o.x, t=o.y-rc.y, b=rc.y+rc.h-o.y, m=Math.min(l,r,t,b);
+    if(m===l){nx=-1;ny=0}else if(m===r){nx=1;ny=0}else if(m===t){nx=0;ny=-1}else{nx=0;ny=1}
+    pen=m+o.r;
+  }
+  o.x+=nx*pen; o.y+=ny*pen;
+  const vn=o.vx*nx+o.vy*ny; if(vn<0){o.vx-=(1+e)*vn*nx; o.vy-=(1+e)*vn*ny}
+}
+function mulberry(a){return()=>{a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return((t^t>>>14)>>>0)/4294967296}}
+// mapa aleatório: nasce de um número (semente), então todos na sala veem o mesmo; a metade esquerda é espelhada na direita
+function genMap(seed){
+  const R=mulberry(seed), pick=a=>a[Math.floor(R()*a.length)];
+  const pal=[['#3f8f4f','#46995a'],['#3a6ea5','#4079b0'],['#b5653a','#be6e42'],['#2f4f43','#35584b'],['#4a2f6b','#523578'],['#c9b068','#d2ba72'],['#8fc7e8','#9dd0ee']];
+  const m={n:'Aleatório',g:pick(pal),o:[],b:[],r:[],z:[],m:[]};
+  const n=3+Math.floor(R()*5);
+  for(let i=0;i<n;i++){
+    const t=pick(['o','o','b','r','z','z','m']), x=W*(.2+R()*.27), y=H*(.12+R()*.76);
+    if(t==='o'){const r=14+R()*26; if(Math.abs(y-H/2)<r+60)continue; m.o.push([x,y,r],[W-x,y,r])}   // deixa livre o corredor do meio, por onde os jogadores chegam à bola
+    else if(t==='b'){const r=14+R()*14; if(Math.abs(y-H/2)<r+60)continue; m.b.push([x,y,r],[W-x,y,r])}
+    else if(t==='r'){const w=20+R()*20, h=50+R()*90, yy=Math.max(10,Math.min(H-10-h,y-h/2)); if(yy<H/2+60&&yy+h>H/2-60)continue; m.r.push([x,yy,w,h],[W-x-w,yy,w,h])}
+    else if(t==='z'){
+      const w=80+R()*120, h=80+R()*140, k=pick(['gelo','lama','boost']), yy=Math.max(0,Math.min(H-h,y-h/2));
+      const vx=k==='boost'?(R()<.5?.35:-.35):0, vy=(k==='boost'&&vx===0)?.35:0;
+      m.z.push([x,yy,w,h,k,vx,vy],[W-x-w,yy,w,h,k,-vx,vy]);
+    }else{const r=18+R()*10, ay=60+R()*80, per=160+R()*160; m.m.push([x,H/2,r,0,ay,per],[W-x,H/2,r,0,-ay,per])}
+  }
+  return m;
+}
+let obs=[], rects=[], zones=[], movers=[], cur=null;
+function setMap(i,seed){
+  mapIdx=i; mapSeed=seed===undefined?(Math.random()*1e9|0):seed;
+  cur=MAPS[i].gen?genMap(mapSeed):MAPS[i];
+  const st=([x,y,r])=>({x,y,r,m:1e9,vx:0,vy:0});   // massa enorme = não se move
+  obs=[...cur.o.map(st), ...cur.b.map(a=>({...st(a),bump:true}))];
+  rects=cur.r.map(([x,y,w,h])=>({x,y,w,h}));
+  zones=cur.z.map(([x,y,w,h,k,vx,vy])=>({x,y,w,h,k,vx:vx||0,vy:vy||0}));
+  movers=cur.m.map(([x,y,r,ax,ay,per,ph])=>({bx:x,by:y,r,ax,ay,per,ph:ph||0,x,y,m:1e9,vx:0,vy:0}));
+  mapT=0;
+}
+// cores das equipes e dos bots (null = bot usa a cor da equipe)
+const COLD=['#e84a3d','#3d7be8'], COL={t:COLD.slice(),b:[null,null]};
+const hexOk=v=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v);
+function colorFor(o){return o.human?COL.t[o.team]:(COL.b[o.team]||COL.t[o.team])}
+function colorFrom(k,team,human){   // cores vindas do anfitrião (validadas)
+  const c=k&&k[team], cb=k&&k[2+team];
+  return human?(hexOk(c)?c:'#999999'):(hexOk(cb)?cb:(hexOk(c)?c:'#999999'));
+}
+function setVars(a,b){const st=document.documentElement.style; if(hexOk(a))st.setProperty('--c1',a); if(hexOk(b))st.setProperty('--c2',b)}
+function updateColors(){
+  p.forEach(o=>{o.color=colorFor(o)}); setVars(COL.t[0],COL.t[1]); TC=[COL.t[0],COL.t[1]];
+  $('c1').value=COL.t[0]; $('c2').value=COL.t[1]; $('cb1').value=COL.b[0]||COL.t[0]; $('cb2').value=COL.b[1]||COL.t[1];
+  try{localStorage.setItem('fbotao-cores',JSON.stringify(COL))}catch(e){}
+}
+$('c1').oninput=()=>{COL.t[0]=$('c1').value; updateColors()};
+$('c2').oninput=()=>{COL.t[1]=$('c2').value; updateColors()};
+$('cb1').oninput=()=>{COL.b[0]=$('cb1').value; updateColors()};
+$('cb2').oninput=()=>{COL.b[1]=$('cb2').value; updateColors()};
+$('cres').onclick=()=>{COL.t=COLD.slice(); COL.b=[null,null]; updateColors()};
+$('rolar').onclick=()=>{if(MAPS[mapIdx].gen){setMap(mapIdx); restart()}};
+try{const d=JSON.parse(localStorage.getItem('fbotao-cores')||'null');
+  if(d&&hexOk(d.t[0])&&hexOk(d.t[1])){COL.t=[d.t[0],d.t[1]]; COL.b=[hexOk(d.b[0])?d.b[0]:null,hexOk(d.b[1])?d.b[1]:null]}}catch(e){}
+setMap(0); updateColors();
+// ---- 17. Predefinições de ajustes ----
+const BASE={acc:.3,kick:6.1,fric:.989,bsize:5.89,psize:14.67,gh:160,gd:70,kslow:.6,hit:1.2,rnd:0,burst:7,duel:9,mins:5,slimit:0};
+const PRESETS={
+  'Padrão':{map:'Clássico'},
+  'Rápido':{acc:.5,kick:8,fric:.992,kslow:.9,hit:1.6,rnd:.1,burst:8,duel:10},
+  'Lento':{acc:.175,kick:4,fric:.975,kslow:.7,burst:4,duel:5},
+  'Caótico':{acc:.4,kick:7.5,fric:.99,kslow:.8,hit:2.3,rnd:.8,burst:14,duel:14},
+  'Precisão':{acc:.25,kick:5,fric:.985,kslow:.5,burst:0,duel:0,gh:140},
+  'Gigantes':{psize:26,bsize:11,gh:220,gd:80,acc:.225,kick:7},
+  'Miniatura':{psize:10,bsize:4.5,gh:120,gd:50,acc:.35,kick:5},
+  'Bola grande':{bsize:14,fric:.975,kick:8,hit:1.5},
+  'Gelo':{map:'Gelo',fric:.995,acc:.25},
+  'Pinball':{map:'Pinball',hit:2,rnd:.5,burst:10,duel:10},
+  'Aleatório':null   // sorteado a cada aplicação
+};
+function randPreset(){
+  const rr=(a,b,st)=>+(Math.round((a+Math.random()*(b-a))/st)*st).toFixed(3);
+  return {acc:rr(.15,.5,.025),kick:rr(3,9,.1),fric:rr(.97,.995,.001),bsize:rr(4.5,12,.01),psize:rr(11,22,.01),gh:rr(110,220,5),gd:rr(50,90,1),
+          kslow:rr(.4,1,.05),hit:rr(1.2,2.2,.1),rnd:rr(0,.7,.05),burst:rr(0,12,1),duel:rr(0,12,1),map:MAPS[Math.floor(Math.random()*MAPS.length)].n};
+}
+function savedPreset(){try{const d=JSON.parse(localStorage.getItem('fbotao-minha')||'null'); return d&&typeof d==='object'?d:null}catch(e){return null}}
+function applyPreset(name){
+  let P=name==='Aleatório'?randPreset():(name==='Minha'?savedPreset():PRESETS[name]);
+  if(!P)return;
+  P=Object.assign({},BASE,P);
+  ['acc','kick','fric','bsize','psize','gh','gd','kslow','hit','rnd','burst','duel','mins','slimit','nteam'].forEach(id=>{
+    if(P[id]===undefined)return;
+    const r=$(id); r.value=P[id]; r.dispatchEvent(new Event('input'));   // o evento atualiza a caixa numérica e o valor usado no jogo
+  });
+  if(P.map){const i=MAPS.findIndex(m=>m.n===P.map); if(i>=0){$('mapa').value=i; setMap(i); restart()}}
+}
+function fillPresets(){
+  const sel=$('preset'), cur=sel.value; sel.textContent='';
+  Object.keys(PRESETS).concat(savedPreset()?['Minha']:[]).forEach(n=>{const o=document.createElement('option'); o.value=n; o.textContent=n; sel.append(o)});
+  if(cur)sel.value=cur;
+}
+$('papl').onclick=()=>applyPreset($('preset').value);
+$('preset').onchange=()=>applyPreset($('preset').value);
+$('psalv').onclick=()=>{   // guarda os valores atuais como a predefinição "Minha"
+  const o={}; ['acc','kick','fric','bsize','psize','gh','gd','kslow','hit','rnd','burst','duel','mins','slimit','nteam'].forEach(id=>{o[id]=+$(id).value});
+  o.map=MAPS[mapIdx].n;
+  try{localStorage.setItem('fbotao-minha',JSON.stringify(o))}catch(e){}
+  fillPresets(); $('preset').value='Minha';
+};
+fillPresets();
+// ---- 18. Controles do celular que o jogador pode ajustar (só no aparelho dele) ----
+const CTLD={joy:120,kk:96,pop:1,swap:false};
+let CTL=Object.assign({},CTLD);
+function applyCtl(){
+  const pd=$('pad'); pd.style.setProperty('--joy',CTL.joy+'px'); pd.style.setProperty('--kk',CTL.kk+'px');
+  pd.style.opacity=CTL.pop; pd.classList.toggle('swap',CTL.swap);
+  $('tjoy').value=CTL.joy; $('tkk').value=CTL.kk; $('tpop').value=CTL.pop; $('tswap').checked=CTL.swap;
+  try{localStorage.setItem('fbotao-ctl',JSON.stringify(CTL))}catch(e){}
+}
+try{const d=JSON.parse(localStorage.getItem('fbotao-ctl')||'null');
+  if(d){CTL.joy=Math.min(170,Math.max(70,+d.joy||CTLD.joy)); CTL.kk=Math.min(140,Math.max(60,+d.kk||CTLD.kk)); CTL.pop=Math.min(1,Math.max(.3,+d.pop||1)); CTL.swap=!!d.swap}}catch(e){}
+$('tjoy').oninput=()=>{CTL.joy=+$('tjoy').value; applyCtl()};
+$('tkk').oninput=()=>{CTL.kk=+$('tkk').value; applyCtl()};
+$('tpop').oninput=()=>{CTL.pop=+$('tpop').value; applyCtl()};
+$('tswap').onchange=()=>{CTL.swap=$('tswap').checked; applyCtl()};
+$('tres').onclick=()=>{CTL=Object.assign({},CTLD); applyCtl()};
+if(matchMedia('(pointer:coarse)').matches)$('ctl').hidden=false;
+applyCtl();
+// ---- 19. Janela de controles: o jogador escolhe as teclas ----
+const ACT_NAMES={up:'Cima',down:'Baixo',left:'Esquerda',right:'Direita',kick:'Chutar',chat:'Abrir o chat',restart:'Reiniciar a partida',pause:'Pausar (modo sozinho)'};
+const GRP_NAMES={p1:'Jogador 1 (modo sozinho e salas online)',p2:'Jogador 2 (modo 2 jogadores no mesmo teclado)',g:'Geral'};
+const KN={Space:'Espaço',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',ControlLeft:'Ctrl esq.',ControlRight:'Ctrl dir.',ShiftLeft:'Shift esq.',ShiftRight:'Shift dir.',AltLeft:'Alt esq.',AltRight:'Alt dir.',Enter:'Enter',NumpadEnter:'Enter (num.)',Backspace:'Backspace',Tab:'Tab',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Backslash:'\\',Minus:'-',Equal:'=',Backquote:'`'};
+function keyName(c){
+  if(!c)return '—'; if(KN[c])return KN[c];
+  if(/^Key[A-Z]$/.test(c))return c[3]; if(/^Digit\d$/.test(c))return c[5]; if(/^Numpad/.test(c))return 'Num '+c.slice(6);
+  return c;
+}
+const nmList=a=>a.filter(Boolean).map(keyName).join(' / ');
+const mvKeys=g=>['up','left','down','right'].map(a=>keyName(BIND[g][a][0])).join(' ');
+function refreshHint(){   // a dica abaixo do campo sempre mostra as teclas atuais
+  let t;
+  if(net)t=(net.host?'Você é o anfitrião · código da sala: '+net.code+'. ':'Conectado à sala '+net.code+'. ')+'Mover: '+mvKeys('p1')+' · Chutar: '+nmList(BIND.p1.kick)+' · Chat: '+nmList(BIND.g.chat);
+  else if(two)t=TN[0]+': '+mvKeys('p1')+' e '+keyName(BIND.p1.kick[0])+'. '+TN[1]+': '+mvKeys('p2')+' e '+nmList(BIND.p2.kick)+'.';
+  else t='Você é o time '+TN[0]+'. Mover: '+mvKeys('p1')+' · Chutar: '+nmList(BIND.p1.kick)+' · Pausar: '+nmList(BIND.g.pause);
+  dica.textContent=t;
+}
+function saveKeys(){try{localStorage.setItem('fbotao-teclas',JSON.stringify(BIND))}catch(e){} rebuildBound(); refreshHint()}
+function setKey(g,a,i,code){   // uma tecla não pode servir a duas ações do mesmo jogador (nem à tecla geral): a antiga é liberada
+  if(code){
+    const grupos=g==='g'?['p1','p2','g']:[g,'g'];
+    grupos.forEach(gg=>{for(const act in BIND[gg])BIND[gg][act]=BIND[gg][act].map((c,k)=>(gg===g&&act===a&&k===i)?c:(c===code?'':c))});
+  }
+  BIND[g][a][i]=code; saveKeys();
+}
+function renderKeys(){
+  const box=$('ktab'); box.textContent='';
+  for(const g in BIND){
+    const h=document.createElement('h3'); h.textContent=GRP_NAMES[g]; box.append(h);
+    for(const a in BIND[g]){
+      const row=document.createElement('div'); row.className='krow';
+      const sp=document.createElement('span'); sp.textContent=ACT_NAMES[a]; row.append(sp);
+      [0,1].forEach(i=>{
+        const on=remap&&remap.g===g&&remap.a===a&&remap.i===i;
+        const b=document.createElement('button'); b.textContent=on?'Pressione...':keyName(BIND[g][a][i]); if(on)b.className='esc';
+        b.onclick=()=>{remap={g,a,i}; renderKeys()};
+        row.append(b);
+      });
+      box.append(row);
+    }
+  }
+}
+function capKey(e){   // captura a próxima tecla apertada
+  if(!remap)return;
+  e.preventDefault(); e.stopPropagation();
+  const {g,a,i}=remap; remap=null;
+  if(e.code!=='Escape')setKey(g,a,i,e.code==='Backspace'?'':e.code);
+  renderKeys();
+}
+addEventListener('keydown',capKey,true);
+const openKeys=()=>{$('kmodal').hidden=false; renderKeys()};
+$('ctrl').onclick=openKeys; $('ctrl2').onclick=openKeys;
+$('kclose').onclick=()=>{remap=null; $('kmodal').hidden=true};
+$('kres').onclick=()=>{BIND=JSON.parse(JSON.stringify(BIND_DEF)); saveKeys(); renderKeys()};
+// ---- 20. Som, nomes dos times, tela cheia ----
+let AC=null, vol=.5, muted=false;
+try{const d=JSON.parse(localStorage.getItem('fbotao-som')||'null'); if(d){vol=Math.min(1,Math.max(0,+d.v)); muted=!!d.m}}catch(e){}
+function audio(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(AC&&AC.state==='suspended')AC.resume();
+  return AC;
+}
+function tone(f,d,type,v,slide){   // som sintetizado: nenhum arquivo de áudio
+  if(muted||vol<=0||training)return;
+  const ac=audio(); if(!ac)return;
+  const t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+  o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+d);
+  g.gain.setValueAtTime((v||.3)*vol,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d+.02);
+}
+const SFX={
+  kick:()=>tone(220,.08,'square',.22,110),
+  bounce:()=>tone(160,.05,'sine',.2,90),
+  goal:()=>{tone(523,.15,'triangle',.35); setTimeout(()=>tone(659,.15,'triangle',.35),130); setTimeout(()=>tone(784,.4,'triangle',.35),260)},
+  burst:()=>tone(90,.3,'sawtooth',.28,420),
+  end:()=>{tone(880,.5,'square',.25); setTimeout(()=>tone(880,.6,'square',.25),620)}
+};
+const lastSfx={};
+function sfx(n){const t=performance.now(); if(lastSfx[n]&&t-lastSfx[n]<(n==='bounce'?120:80))return; lastSfx[n]=t; if(SFX[n])SFX[n]()}
+['keydown','pointerdown'].forEach(ev=>addEventListener(ev,()=>{if(!muted)audio()},{passive:true}));
+function saveSom(){try{localStorage.setItem('fbotao-som',JSON.stringify({v:vol,m:muted}))}catch(e){} $('som').textContent=muted?'🔇 Mudo':'🔊 Som'; $('vol').value=Math.round(vol*100)}
+$('som').onclick=()=>{muted=!muted; saveSom(); if(!muted)sfx('kick')};
+$('vol').oninput=()=>{vol=+$('vol').value/100; muted=false; saveSom()};
+$('vol').onchange=()=>sfx('kick');
+saveSom();
+// nomes dos times (o anfitrião manda para a sala)
+try{const d=JSON.parse(localStorage.getItem('fbotao-nomes')||'null'); if(d&&typeof d[0]==='string'&&typeof d[1]==='string')TN=[d[0].slice(0,12)||'Vermelho',d[1].slice(0,12)||'Azul']}catch(e){}
+$('n1').value=TN[0]; $('n2').value=TN[1];
+const onNames=()=>{TN=[$('n1').value.trim().slice(0,12)||'Vermelho',$('n2').value.trim().slice(0,12)||'Azul']; try{localStorage.setItem('fbotao-nomes',JSON.stringify(TN))}catch(e){} lsig=''; refreshHint()};
+$('n1').oninput=onNames; $('n2').oninput=onNames;
+// tela cheia (no celular tenta travar na horizontal)
+$('tela').onclick=async()=>{
+  try{
+    if(document.fullscreenElement){await document.exitFullscreen()}
+    else{await document.documentElement.requestFullscreen(); if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}
+  }catch(e){}
+};
+build(1);setModo();reset();
+let accT=0, lastF=performance.now();
+(function loop(){
+  const now=performance.now(); accT=Math.min(accT+(now-lastF),100); lastF=now;   // física a 60 passos por segundo, em qualquer taxa de atualização da tela
+  if(!$('game').hidden){
+    if(training&&!net)trainTick(10);
+    else if(!net||net.host){while(accT>=1000/60){step(); sendNet(); accT-=1000/60}}
+    else{applySt(); sendNet(); accT=0}
+    draw(); lobbyUpdate();
+  }else accT=0;
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
