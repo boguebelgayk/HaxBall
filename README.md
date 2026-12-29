@@ -28,25 +28,3 @@ Jogo de futebol estilo Haxball que roda direto no navegador, sem instalar nada. 
 
 Tudo isso pode ser mudado no botão **Controles** dentro do jogo.
 
-## Como publicar (GitHub Pages)
-
-1. Crie um repositório **público** no GitHub e envie os arquivos `index.html` e `README.md`.
-2. Vá em **Settings → Pages**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`, e salve.
-3. Depois de um ou dois minutos, o jogo fica em `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
-
-## Lista de salas (opcional)
-
-A lista de salas usa o Firebase Realtime Database. Sem ele o jogo funciona normalmente, mas os amigos entram nas salas pelo código.
-
-1. Crie um projeto no [Firebase](https://console.firebase.google.com) e um **Realtime Database**.
-2. Na aba **Regras**, use:
-   ```
-   { "rules": { "rooms": { ".read": true, ".write": true } } }
-   ```
-3. Copie o endereço do banco (algo como `https://nome-default-rtdb.firebaseio.com`) e cole na linha `const DB_URL='';` do `index.html`.
-
-As regras acima deixam qualquer pessoa ler e escrever na lista de salas. Não guarde nada importante nesse banco.
-
-## Tecnologias
-
-HTML, CSS e JavaScript puros, em um único arquivo. As conexões entre jogadores usam WebRTC por meio da biblioteca [PeerJS](https://peerjs.com).
