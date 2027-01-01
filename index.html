@@ -34,6 +34,43 @@ p{margin:0;max-width:60ch;text-align:center;line-height:1.5;font-size:15px}
 .room{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:2px solid var(--btn);border-radius:8px;text-align:left}
 #fprev{border-radius:50%;object-fit:cover;width:72px;height:72px;background:rgba(127,127,127,.25)}
 .avbox{display:flex;align-items:center;justify-content:center;gap:14px}
+#menu.wide{max-width:940px}
+#mhead{display:flex;flex-direction:column;align-items:center;gap:16px}
+#mhead h1,#mhead .sub{margin:0}
+.hx{background:#1a2228;color:#e6edf3;border-radius:10px;padding:16px 20px;box-sizing:border-box;text-align:left}
+.hx h2{margin:0;font-size:22px}
+.hxhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:3px solid var(--c1,#e84a3d);padding-bottom:6px;margin-bottom:10px}
+.hxtip{margin:0 0 10px;font-size:14px;opacity:.85;text-align:left}
+.hxbody{display:flex;gap:14px;align-items:stretch}
+.hxleft{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.hxright{width:190px;display:flex;flex-direction:column;gap:8px}
+.hxright .sp{flex:1}
+.rhead,.rrow{display:grid;grid-template-columns:minmax(0,2.4fr) .9fr .7fr 1.2fr;gap:8px;padding:5px 8px;font-size:14px}
+.rhead{font-weight:700;border-bottom:2px solid #5b6770}
+#rlist{height:340px;overflow:auto;background:rgba(0,0,0,.18);border-radius:4px}
+.rrow{cursor:pointer}
+.rrow:hover{background:#26323b}
+.rrow.sel{background:#34495e}
+.rrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rempty{padding:14px 8px;opacity:.75}
+.hx #rmsg{margin:0;font-size:14px;min-height:1em;color:#ffb74d}
+.hxfilters{display:flex;gap:8px;flex-wrap:wrap}
+.hchk{background:#2b3a46;color:#e6edf3;border:0;border-radius:4px;padding:5px 10px;font-weight:600;font-size:13px;cursor:pointer}
+.hchk::after{content:'\00a0\00a0'}
+.hchk.on::after{content:'\00a0✔'}
+.hxcode{display:flex;gap:8px}
+.hbtn{background:#2b4a6a;color:#fff;border:0;border-radius:4px;padding:9px 12px;font:700 15px system-ui,sans-serif;text-align:left;cursor:pointer}
+.hbtn:hover{filter:brightness(1.2)}
+.hbtn.grey{background:#3a3f45}
+.hbtn.pri{background:#2e7d32}
+.hx .bar{justify-content:flex-start}
+#menu .hx input,.hx input{padding:8px 10px;border-radius:4px;border:1px solid #3d4a54;background:#10161a;color:#e6edf3;font:15px system-ui,sans-serif;box-sizing:border-box;width:100%}
+.hxcode input{flex:1;min-width:0}
+.hxwho{display:block;margin-top:10px;font-size:13px;opacity:.7}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+.mbox{max-width:380px;width:100%;display:flex;flex-direction:column;gap:10px}
+.mbox label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+@media (max-width:700px){.hxbody{flex-direction:column}.hxright{width:auto;flex-direction:row;flex-wrap:wrap}.hxright .sp{display:none}#rlist{height:260px}}
 #menu .scr{display:flex;flex-direction:column;gap:12px}
 #menu button.big{padding:14px 18px;font-size:17px}
 #menu .sub{margin:-8px 0 0;opacity:.75}
@@ -81,10 +118,23 @@ button.esc{outline:3px solid #ffb300}
     <div class="bar"><button id="kres">Restaurar padrão</button><button id="kclose">Fechar</button></div>
   </div>
 </div>
+<div id="cmodal" class="modal" hidden><div class="mbox hx">
+  <div class="hxhead"><h2>Criar sala</h2></div>
+  <label>Nome da sala<input id="cname" maxlength="16" autocomplete="off"></label>
+  <label>Senha (opcional)<input id="cpass" maxlength="12" autocomplete="off" placeholder="deixe em branco para sala aberta"></label>
+  <div class="bar"><button class="hbtn pri" id="cok">Criar</button><button class="hbtn" id="ccancel">Cancelar</button></div>
+</div></div>
+<div id="pmodal" class="modal" hidden><div class="mbox hx">
+  <div class="hxhead"><h2 id="ptitle">Sala com senha</h2></div>
+  <label>Senha<input id="ppass" maxlength="12" autocomplete="off"></label>
+  <div class="bar"><button class="hbtn pri" id="pok">Entrar</button><button class="hbtn" id="pcancel">Cancelar</button></div>
+</div></div>
 <section id="menu">
+  <div id="mhead">
   <h1>⚽ Futebol de botão</h1>
   <p class="sub">Estilo Haxball, direto no navegador</p>
   <div class="avbox"><img id="fprev" alt="Sua foto" width="72" height="72"><div class="bar"><button id="fbtn">Escolher foto</button><button id="frem" hidden>Remover</button></div><input type="file" id="foto" accept="image/*" hidden></div>
+  </div>
   <div id="home" class="scr">
     <button class="big" id="bOff">Jogar offline</button>
     <button class="big" id="bOn">Jogar online</button>
@@ -98,25 +148,37 @@ button.esc{outline:3px solid #ffb300}
     <button id="ctrl2">Controles</button>
     <button id="vOff">Voltar</button>
   </div>
-  <div id="s1" hidden>
-    <h2>Online</h2>
+  <div id="s1" class="hx" hidden>
+    <div class="hxhead"><h2>Apelido</h2></div>
     <input id="nick" maxlength="12" placeholder="Seu apelido" autocomplete="off">
-    <button id="go">Continuar</button>
-    <button id="vOn1">Voltar</button>
+    <div class="bar"><button class="hbtn pri" id="go">Continuar</button><button class="hbtn" id="vOn1">Voltar</button></div>
   </div>
-  <div id="s2" hidden>
-    <h2 id="hi"></h2>
-    <div id="rooms"></div>
-    <p id="rmsg"></p>
-    <div class="bar">
-      <input id="rname" maxlength="16" placeholder="Nome da sala" autocomplete="off">
-      <button id="mk">Criar sala</button>
+  <div id="s2" class="hx" hidden>
+    <div class="hxhead"><h2>Lista de salas</h2><span id="rcount"></span></div>
+    <p class="hxtip">Dica: dois cliques numa sala entram nela. Você também pode criar a sua ou entrar pelo código.</p>
+    <div class="hxbody">
+      <div class="hxleft">
+        <div class="rhead"><span>Nome</span><span>Jogadores</span><span>Senha</span><span>Estado</span></div>
+        <div id="rlist"></div>
+        <p id="rmsg"></p>
+        <div class="hxfilters">
+          <button class="hchk on" id="fPw">Mostrar com senha</button>
+          <button class="hchk on" id="fFull">Mostrar cheias</button>
+          <button class="hchk on" id="fPlay">Mostrar em partida</button>
+        </div>
+        <div class="hxcode"><input id="rcode" maxlength="10" placeholder="Código da sala" autocapitalize="characters" autocomplete="off"><button class="hbtn" id="jn">Entrar por código</button></div>
+      </div>
+      <div class="hxright">
+        <button class="hbtn" id="rrefresh">↻ Atualizar</button>
+        <button class="hbtn grey" id="rjoin">➜ Entrar na sala</button>
+        <button class="hbtn" id="rcreate">＋ Criar sala</button>
+        <div class="sp"></div>
+        <button class="hbtn" id="rctrl">⌨ Controles</button>
+        <button class="hbtn" id="rnick">✎ Apelido e foto</button>
+        <button class="hbtn" id="vOn2">← Voltar</button>
+      </div>
     </div>
-    <div class="bar">
-      <input id="rcode" maxlength="10" placeholder="Ou entre por código" autocapitalize="characters" autocomplete="off">
-      <button id="jn">Entrar</button>
-    </div>
-    <button id="vOn2">Voltar</button>
+    <span id="hi" class="hxwho"></span>
   </div>
 </section>
 <div id="game" hidden>
@@ -600,48 +662,53 @@ $('go').onclick=()=>{
   if(typeof Peer==='undefined')$('rmsg').textContent='Não foi possível carregar o módulo online. Você ainda pode jogar offline.';
 };
 $('sair').onclick=()=>leave();
-$('mk').onclick=()=>start(Math.random().toString(36).slice(2,7).toUpperCase(),true,($('rname').value.trim()||nick+' sala').slice(0,16));
-$('jn').onclick=()=>{const c=$('rcode').value.toUpperCase().replace(/[^A-Z0-9]/g,''); if(c)start(c,false)};
 
-function start(code,host,title){
+function start(code,host,title,pass){
   if(typeof Peer==='undefined'){$('rmsg').textContent='Módulo online indisponível.';return}
   $('rmsg').textContent='Conectando...';
-  net={code,host,title,conns:{},order:[],team:{},banned:new Set(),uid:{},seq:1,avd:{},avRR:0,nicks:{},inp:{},me:null,st:null,f:0,t:0,ok:false,conn:null};
-  const pr=peer=host?new Peer(PRE+code):new Peer();
-  pr.on('error',e=>leave(e.type==='peer-unavailable'?'Sala não encontrada.'
-    :e.type==='unavailable-id'?'Esse código já está em uso. Tente de novo.':'Erro de conexão ('+e.type+').'));
+  net={code,host,title,pass:(host&&pass)?String(pass).slice(0,12):'',myPw:(!host&&pass)?String(pass).slice(0,12):'',conns:{},order:[],team:{},banned:new Set(),uid:{},seq:1,avd:{},avRR:0,chatT:{},seen:{},nicks:{},inp:{},me:null,st:null,f:0,t:0,ok:false,conn:null};
+  const mine=net, pr=peer=host?new Peer(PRE+code):new Peer();
+  pr.on('error',e=>{
+    const leve=['network','socket-error','socket-closed','disconnected','server-error'].includes(e.type);
+    if(leve&&net===mine&&net.me&&(host||net.ok)){try{pr.reconnect()}catch(x){} return}   // a sala já está de pé: só o servidor de salas oscilou
+    if(net===mine)leave(e.type==='peer-unavailable'?'Sala não encontrada.':e.type==='unavailable-id'?'Esse código já está em uso. Tente de novo.':'Erro de conexão ('+e.type+').');
+  });
+  pr.on('disconnected',()=>{if(net===mine&&net.me){try{pr.reconnect()}catch(e){}}});   // sem isso, ninguém novo conseguiria entrar na sala
   // se o servidor de salas não responder em 10 s, avisa em vez de ficar em "Conectando..."
-  setTimeout(()=>{if(net&&!net.me)leave('Não consegui falar com o servidor de salas (PeerJS). Confira a internet e se o jogo está aberto a partir de um site hospedado, não dentro do Claude nem como arquivo local.')},10000);
+  setTimeout(()=>{if(net===mine&&!net.me)leave('Não consegui falar com o servidor de salas (PeerJS). Confira a internet e se o jogo está aberto a partir de um site hospedado, não dentro do Claude nem como arquivo local.')},10000);
   pr.on('open',id=>{
     if(!net)return;
     net.me=id;
     if(host){net.nicks[id]=nick; net.uid[id]=1; if(myFoto){net.avd[1]=myFoto; AVT[1]=myImg} net.avT=setInterval(avCarousel,2500); ready(); syncOrder(); beat(); net.hb=setInterval(beat,10000)}
     else{
       const c=net.conn=pr.connect(PRE+code,{reliable:false});   // sem espera de reenvio: melhor para jogo
-      c.on('open',()=>{net.ok=true; sayHi(c); net.avT=setInterval(()=>{if(!net||net.avok){clearInterval(net&&net.avT);return} sayHi(c)},2000); ready()});   // repete o 'oi' (com a foto) até o anfitrião confirmar
-      c.on('data',d=>{if(!net||!d)return; if(d.t==='kick'){leave('Você foi expulso da sala pelo anfitrião.'); return}
+      c.on('open',()=>{net.ok=true; net.lastT=performance.now(); sayHi(c); net.avT=setInterval(()=>{if(!net||net.avok){clearInterval(net&&net.avT);return} sayHi(c)},2000); ready()});   // repete o 'oi' (com a foto) até o anfitrião confirmar
+      c.on('data',d=>{if(!net||!d)return; net.lastT=performance.now(); if(d.t==='kick'){leave('Você foi expulso da sala pelo anfitrião.'); return}
+      if(d.t==='deny'){leave('Senha incorreta, ou a sala tem senha. Entre pela lista de salas e digite a senha.'); return}
       if(d.t==='avok'){net.avok=true; if(myImg)AVT[d.u|0]=myImg; return}
       if(d.t==='av'){const u=d.u|0; if(u>0&&validAv(d.img)&&AVD[u]!==d.img){AVD[u]=d.img; const im=new Image(); im.src=d.img; AVT[u]=im} return}
       if(d.t==='chat')addChat(String(d.n||'').slice(0,12),String(d.m||'').slice(0,80)); else net.st=d});
       c.on('close',()=>{if(net)leave('A sala foi fechada.')});
-      setTimeout(()=>{if(net&&!net.ok)leave('Sala não encontrada ou sem resposta.')},12000);
+      setTimeout(()=>{if(net===mine&&!net.ok)leave('Sala não encontrada ou sem resposta.')},12000);
     }
   });
   if(host)pr.on('connection',c=>{
     if(!net||Object.keys(net.conns).length>=15){c.close();return}
-    c.on('open',()=>{if(net){net.conns[c.peer]=c; syncOrder()}});
+    c.on('open',()=>{if(net){net.conns[c.peer]=c; net.seen[c.peer]=performance.now(); syncOrder()}});
     c.on('data',d=>{
       if(!net||!d)return;
+      net.seen[c.peer]=performance.now();
       if(d.t==='hi'){
         const nk=String(d.nick||'Jogador').slice(0,12);
         if(net.banned.has(nk.toLowerCase())){try{c.send({t:'kick'})}catch(e){} setTimeout(()=>{try{c.close()}catch(e){}},300); return}   // apelido expulso não volta
+        if(net.pass&&String(d.pw||'')!==net.pass){try{c.send({t:'deny'})}catch(e){} setTimeout(()=>{try{c.close()}catch(e){}},300); return}   // senha da sala
         const novo=!net.uid[c.peer]; net.nicks[c.peer]=nk;
         if(novo){net.uid[c.peer]=++net.seq; chatAll('Sala',nk+' entrou')}
         if(validAv(d.av)&&net.avd[net.uid[c.peer]]!==d.av)setAv(net.uid[c.peer],d.av);
         c.send({t:'avok',u:net.uid[c.peer]});
       }
       if(d.t==='in'&&Array.isArray(d.i))net.inp[c.peer]={dx:+d.i[0]||0,dy:+d.i[1]||0,kick:!!d.i[2]};
-      if(d.t==='chat'){const m=String(d.m||'').trim().slice(0,80); if(m)chatAll(net.nicks[c.peer]||'Jogador',m)}
+      if(d.t==='chat'){const agora=performance.now(), m=String(d.m||'').trim().slice(0,80); if(m&&agora-(net.chatT[c.peer]||0)>=500){net.chatT[c.peer]=agora; chatAll(net.nicks[c.peer]||'Jogador',m)}}   // contra spam
     });
     c.on('close',()=>{if(net){const nn=net.nicks[c.peer]; delete net.conns[c.peer]; delete net.inp[c.peer]; syncOrder(); if(nn&&!net.banned.has(nn.toLowerCase()))chatAll('Sala',nn+' saiu')}});
   });
@@ -653,11 +720,12 @@ function ready(){
   view(true);
 }
 function leave(msg){
-  const eraOnline=!!net;
-  if(net)clearInterval(net.avT);
-  if(net&&net.host){clearInterval(net.hb); dbDel(net.code)}
-  if(peer){try{peer.destroy()}catch(e){} peer=null}
-  net=null; $('modo').hidden=false; $('ajustes').hidden=false; $('chatb').hidden=true; $('novo').hidden=false; $('parar').hidden=true; $('msgs').textContent=''; closeChat(); setMap(+$('mapa').value); paused=false; setModo(); phase='playing';
+  const old=net, eraOnline=!!old, pr=peer;
+  net=null; peer=null;   // zera primeiro: os eventos de 'close' que o destroy dispara não repetem a saída
+  if(old){clearInterval(old.avT); if(old.host){clearInterval(old.hb); dbDel(old.code)}}
+  if(pr){try{pr.destroy()}catch(e){}}
+  holdMsg=msg||''; holdT=performance.now();
+  $('modo').hidden=false; $('ajustes').hidden=false; $('chatb').hidden=true; $('novo').hidden=false; $('parar').hidden=true; $('msgs').textContent=''; closeChat(); setMap(+$('mapa').value); paused=false; setModo(); phase='playing';
   build(teamN); restart(); view(false);
   showScreen(eraOnline?'s2':'off');   // volta para a tela de onde o jogador veio
   $('rmsg').textContent=msg||'';
@@ -710,6 +778,7 @@ function sendNet(){
   if(net.host){
     if(++net.f%2===0){const s=snap(); Object.values(net.conns).forEach(c=>{if(c.open)c.send(s)})}
   }else if(net.ok){
+    if(performance.now()-net.lastT>8000){leave('Perdi a conexão com o anfitrião.'); return}
     const c=inputNet(), k=[Math.round(c.dx*100)/100,Math.round(c.dy*100)/100,c.kick?1:0], j=k.join();
     if(j!==lastIn||++net.t%6===0){lastIn=j; net.conn.send({t:'in',i:k})}   // reenvia de vez em quando
   }
@@ -753,6 +822,7 @@ function openChat(){
 function closeChat(){const i=$('cin'); i.hidden=true; i.blur()}
 function sendChat(m){
   m=m.trim().slice(0,80); if(!m||!net)return;
+  const agora=performance.now(); if(agora-lastChat<500)return; lastChat=agora;
   if(net.host)chatAll(nick,m); else if(net.ok)net.conn.send({t:'chat',m});
 }
 $('cin').onkeydown=e=>{
@@ -775,27 +845,7 @@ async function dbDel(code){
 }
 // o anfitrião "dá sinal de vida" a cada 10 s; salas sem sinal somem da lista
 function beat(){
-  if(net&&net.host)dbPut(net.code,{name:net.title||'Sala',host:nick,n:Math.max(net.order.length,1),ph:phase==='playing'?1:0,t:Date.now()});
-}
-async function listRooms(){
-  if(net||$('menu').hidden||$('s2').hidden)return;
-  if(!DB){$('rmsg').textContent='Lista de salas não configurada. Entre por código.';return}
-  try{
-    const d=(await (await fetch(DB+'/rooms.json')).json())||{};
-    if(net)return;
-    const now=Date.now(), box=$('rooms'); box.textContent='';
-    const rows=Object.entries(d).filter(([k,v])=>v&&now-v.t<45000).sort((a,b)=>b[1].t-a[1].t).slice(0,12);
-    $('rmsg').textContent=rows.length?'':'Nenhuma sala aberta. Crie a primeira!';
-    rows.forEach(([k,v])=>{
-      const code=String(k).replace(/[^A-Za-z0-9]/g,'');
-      const row=document.createElement('div'); row.className='room';
-      const s=document.createElement('span');
-      s.textContent=String(v.name||'Sala').slice(0,16)+' ('+(+v.n||1)+'/16) · '+(v.ph?'em partida':'aguardando');
-      const b=document.createElement('button'); b.textContent='Entrar';
-      b.onclick=()=>start(code,false);
-      row.append(s,b); box.append(row);
-    });
-  }catch(e){$('rmsg').textContent='Não consegui carregar a lista de salas.'}
+  if(net&&net.host)dbPut(net.code,{name:net.title||'Sala',host:nick,n:Math.max(net.order.length,1),ph:phase==='playing'?1:0,pw:net.pass?1:0,t:Date.now()});
 }
 setInterval(listRooms,4000);
 // fechar a página: sai da sala na hora (o anfitrião sai e a sala fecha)
@@ -1320,10 +1370,12 @@ function setAv(u,img){   // anfitrião guarda a foto de um jogador e avisa a sal
   net.avd[u]=img; const im=new Image(); im.src=img; AVT[u]=im;
   Object.values(net.conns).forEach(c=>{if(c.open)c.send({t:'av',u,img})});
 }
-function sayHi(c){const m={t:'hi',nick}; if(myFoto)m.av=myFoto; c.send(m)}
+function sayHi(c){const m={t:'hi',nick}; if(myFoto)m.av=myFoto; if(net&&net.myPw)m.pw=net.myPw; c.send(m)}
 // a conexão da partida não garante entrega: por isso o anfitrião repete uma foto de cada vez, devagar, para todos
 function avCarousel(){
   if(!net||!net.host)return;
+  const agora=performance.now();   // quem ficou mudo por 12 s é desconectado
+  Object.entries(net.conns).forEach(([id,c])=>{if(agora-((net.seen&&net.seen[id])||agora)>12000){try{c.close()}catch(e){}}});
   const ks=Object.keys(net.avd); if(!ks.length)return;
   const u=+ks[net.avRR++%ks.length];
   Object.values(net.conns).forEach(c=>{if(c.open)c.send({t:'av',u,img:net.avd[u]})});
@@ -1333,8 +1385,11 @@ $('foto').onchange=()=>{const f=$('foto').files&&$('foto').files[0]; if(f)loadFo
 $('frem').onclick=()=>setFoto(null);
 try{const u=localStorage.getItem('fbotao-foto'); setFoto(validAv(u)?u:null)}catch(e){setFoto(null)}
 // ---- 22. Telas do menu: início, offline e online ----
-let lastMenu='home';
-function showScreen(id){['home','off','s1','s2'].forEach(k=>{$(k).hidden=k!==id}); lastMenu=id}
+function showScreen(id){
+  ['home','off','s1','s2'].forEach(k=>{$(k).hidden=k!==id});
+  $('mhead').hidden=(id==='s2'); $('menu').classList.toggle('wide',id==='s2');   // a lista de salas usa a tela toda, sem o título
+  if(id==='s2')listRooms();
+}
 $('bOff').onclick=()=>showScreen('off');
 $('bOn').onclick=()=>showScreen(nick?'s2':'s1');   // se já digitou o apelido, vai direto às salas
 ['vOff','vOn1','vOn2'].forEach(id=>{$(id).onclick=()=>showScreen('home')});
@@ -1384,6 +1439,61 @@ function stepPower(){
   }else if(--pwT<=0)spawnPower();
 }
 $('power').onchange=()=>{cfg.power=$('power').checked; if(!cfg.power)clearPower(); else pwT=Math.floor(cfg.pwEvery*36)};
+// ---- 24. Lista de salas no estilo da sala do Haxball (com senha opcional) ----
+let holdMsg='', holdT=0, listing=false, lastChat=0;   // aviso que fica alguns segundos na lista de salas
+let rooms=[], selRoom=null, pendRoom=null; const fl={pw:true,full:true,play:true};
+function renderRooms(msg){
+  const box=$('rlist'); box.textContent='';
+  const tot=rooms.reduce((a,r)=>a+r.n,0);
+  $('rcount').textContent=tot+' jogador'+(tot===1?'':'es')+' em '+rooms.length+' sala'+(rooms.length===1?'':'s');
+  const vis=rooms.filter(r=>(fl.pw||!r.pw)&&(fl.full||r.n<16)&&(fl.play||!r.ph)).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
+  vis.forEach(r=>{
+    const row=document.createElement('div'); row.className='rrow'+(r.code===selRoom?' sel':'');
+    [r.name,r.n+'/16',r.pw?'Sim':'Não',r.ph?'Em partida':'Aguardando'].forEach(t=>{const c=document.createElement('span'); c.textContent=t; row.append(c)});
+    row.onclick=()=>{selRoom=r.code; renderRooms($('rmsg').textContent)};
+    row.ondblclick=()=>tryJoin(r);   // dois cliques entram na sala
+    box.append(row);
+  });
+  if(!vis.length){const e=document.createElement('div'); e.className='rempty'; e.textContent=rooms.length?'Nenhuma sala com esses filtros.':'Nenhuma sala aberta. Crie a primeira!'; box.append(e)}
+  const hold=(performance.now()-holdT<8000)?holdMsg:'';   // o aviso de saída tem prioridade por 8 segundos
+  $('rmsg').textContent=hold||msg||'';
+}
+async function listRooms(){
+  if(net||$('menu').hidden||$('s2').hidden)return;
+  if(!DB){rooms=[]; renderRooms('A lista de salas não está configurada. Entre pelo código da sala.'); return}
+  if(listing)return; listing=true;
+  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),6000);
+  try{
+    const d=(await (await fetch(DB+'/rooms.json',{signal:ctl.signal})).json())||{};
+    if(net)return;
+    const now=Date.now();
+    rooms=Object.entries(d).filter(([k,v])=>v&&now-v.t<45000).map(([k,v])=>({
+      code:String(k).replace(/[^A-Za-z0-9]/g,''), name:String(v.name||'Sala').slice(0,16), n:Math.max(1,+v.n||1), ph:!!v.ph, pw:!!v.pw}));
+    if(selRoom&&!rooms.some(r=>r.code===selRoom))selRoom=null;
+    renderRooms('');
+  }catch(e){renderRooms('Não consegui carregar a lista de salas.')}
+  finally{clearTimeout(to); listing=false}
+}
+function tryJoin(r){
+  if(r.n>=16){$('rmsg').textContent='Essa sala está cheia.'; return}
+  if(r.pw){pendRoom=r; $('ptitle').textContent='A sala "'+r.name+'" tem senha'; $('ppass').value=''; $('pmodal').hidden=false; $('ppass').focus()}
+  else start(r.code,false);
+}
+$('rrefresh').onclick=()=>listRooms();
+$('rjoin').onclick=()=>{const r=rooms.find(x=>x.code===selRoom); if(r)tryJoin(r); else $('rmsg').textContent='Escolha uma sala na lista.'};
+$('rcreate').onclick=()=>{$('cname').value=((nick||'Jogador')+' sala').slice(0,16); $('cpass').value=''; $('cmodal').hidden=false; $('cname').focus()};
+$('ccancel').onclick=()=>{$('cmodal').hidden=true};
+$('cok').onclick=()=>{
+  const t=($('cname').value.trim()||nick+' sala').slice(0,16), pw=$('cpass').value.trim().slice(0,12);
+  $('cmodal').hidden=true; start(Math.random().toString(36).slice(2,7).toUpperCase(),true,t,pw);
+};
+$('pcancel').onclick=()=>{$('pmodal').hidden=true; pendRoom=null};
+$('pok').onclick=()=>{if(!pendRoom)return; const r=pendRoom; pendRoom=null; $('pmodal').hidden=true; start(r.code,false,undefined,$('ppass').value.trim().slice(0,12))};
+[['cname','cok'],['cpass','cok'],['ppass','pok']].forEach(([i,b])=>{$(i).onkeydown=e=>{if(e.key==='Enter')$(b).click()}});
+$('rctrl').onclick=openKeys;
+$('rnick').onclick=()=>{$('nick').value=nick; showScreen('s1')};
+$('jn').onclick=()=>{const c=$('rcode').value.toUpperCase().replace(/[^A-Z0-9]/g,''); if(c)start(c,false)};
+[['fPw','pw'],['fFull','full'],['fPlay','play']].forEach(([id,k])=>{$(id).onclick=()=>{fl[k]=!fl[k]; $(id).classList.toggle('on',fl[k]); renderRooms($('rmsg').textContent)}});
 build(1);setModo();reset();
 let accT=0, lastF=performance.now();
 (function loop(){
