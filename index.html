@@ -85,16 +85,35 @@ p{margin:0;max-width:60ch;text-align:center;line-height:1.5;font-size:15px}
 .krow span{flex:1}
 .krow button{min-width:96px}
 button.esc{outline:3px solid #ffb300}
-#lobby{width:100%;max-width:1280px;box-sizing:border-box;background:rgba(127,127,127,.14);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-#lobby h2{margin:0;font-size:20px}
-#lobby h3{margin:0 0 6px;font-size:15px}
-#lobby h3.r{color:var(--c1,#e84a3d)}
-#lobby h3.b{color:var(--c2,#3d7be8)}
-#lobby .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%}
-.lst{min-height:110px;max-height:180px;overflow:auto;background:rgba(127,127,127,.16);border-radius:8px;padding:6px;text-align:left}
-.lst div{padding:3px 6px;border-radius:4px}
+#lobby{width:100%;max-width:980px;margin:0 auto}
+.hxtop{display:flex;gap:8px}
+.hbtn.sm{padding:6px 12px;font-size:14px}
+.hbtn.sq{padding:6px 14px;text-align:center}
+.hbtn.tm{flex:1;text-align:center}
+#lhr{color:var(--c1,#e84a3d)}
+#lhb{color:var(--c2,#3d7be8)}
+.hbtn:disabled{filter:none;cursor:default}
+.hxroomgrid{display:flex;gap:14px;align-items:flex-start}
+.hxside{display:flex;flex-direction:column;gap:8px;width:110px;padding-top:42px}
+.hxside .hbtn{text-align:center;padding:8px 6px;font-size:14px}
+.cols3{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.colhd{display:flex;gap:6px;margin-bottom:6px}
+#lobby .lst{height:300px;overflow:auto;background:#10161a;border-radius:4px;padding:6px}
+.lst div{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:4px}
 .lst.h div{cursor:pointer}
-.lst div.on{background:var(--btn);color:var(--btnfg)}
+.lst div.on{background:#34495e}
+.lav{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:none}
+.hxset{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:center;margin:12px 0 6px;font-size:14px}
+.hxset label{display:flex;align-items:center;gap:8px}
+#lobby .hxset input{width:84px}
+.lchat{margin-top:8px}
+#lmsgs{height:110px;overflow:auto;background:#10161a;border-radius:4px;padding:6px 8px;font-size:14px;margin-bottom:6px}
+#lmsgs div{padding:1px 0;overflow-wrap:anywhere}
+#lobby #lmsg{margin:6px 0 0;min-height:1em;font-size:14px;opacity:.85;text-align:center}
+#lstart{display:block;margin:10px auto 0;padding:12px 40px;font-size:18px;text-align:center}
+#maplist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:60vh;overflow:auto}
+.inlobby .stage,.inlobby #pad,.inlobby #ctl{display:none}
+@media (max-width:700px){.hxroomgrid{flex-direction:column}.hxside{flex-direction:row;flex-wrap:wrap;width:auto;padding-top:0}.cols3{grid-template-columns:1fr}}
 #game{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
 .stage{position:relative;width:100%;max-width:1280px}
 #chat{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
@@ -129,6 +148,11 @@ button.esc{outline:3px solid #ffb300}
   <label>Senha<input id="ppass" maxlength="12" autocomplete="off"></label>
   <div class="bar"><button class="hbtn pri" id="pok">Entrar</button><button class="hbtn" id="pcancel">Cancelar</button></div>
 </div></div>
+<div id="mapmodal" class="modal" hidden><div class="mbox hx">
+  <div class="hxhead"><h2>Escolher mapa</h2></div>
+  <div id="maplist"></div>
+  <div class="bar"><button class="hbtn" id="mclose">Fechar</button></div>
+</div></div>
 <section id="menu">
   <div id="mhead">
   <h1>⚽ Futebol de botão</h1>
@@ -150,6 +174,7 @@ button.esc{outline:3px solid #ffb300}
   </div>
   <div id="s1" class="hx" hidden>
     <div class="hxhead"><h2>Apelido</h2></div>
+    <p id="s1msg" class="hxtip"></p>
     <input id="nick" maxlength="12" placeholder="Seu apelido" autocomplete="off">
     <div class="bar"><button class="hbtn pri" id="go">Continuar</button><button class="hbtn" id="vOn1">Voltar</button></div>
   </div>
@@ -182,20 +207,33 @@ button.esc{outline:3px solid #ffb300}
   </div>
 </section>
 <div id="game" hidden>
-<div id="lobby" hidden>
-  <h2 id="lbt"></h2>
-  <div id="lcols" class="cols">
-    <div><h3 class="r" id="lh0">Vermelho</h3><div id="lr" class="lst"></div></div>
-    <div><h3>Espectadores</h3><div id="ls" class="lst"></div></div>
-    <div><h3 class="b" id="lh1">Azul</h3><div id="lb" class="lst"></div></div>
+<div id="lobby" class="hx" hidden>
+  <div class="hxhead">
+    <h2 id="lbt"></h2>
+    <div class="hxtop"><button class="hbtn sm" id="lctrl">⌨ Controles</button><button class="hbtn sm" id="llink">🔗 Link</button><button class="hbtn sm" id="lleave">⏏ Sair</button></div>
   </div>
-  <div id="lbh" class="bar" hidden>
-    <button data-t="0">→ Vermelho</button><button data-t="-1">→ Espectadores</button><button data-t="1">→ Azul</button>
-    <button id="lauto">Auto</button><button id="lrand">Aleatório</button><button id="lreset">Resetar</button><button id="lkick">Expulsar</button>
+  <div class="hxroomgrid">
+    <div id="lbh" class="hxside" hidden>
+      <button class="hbtn" id="lauto">Auto</button>
+      <button class="hbtn" id="lrand">Aleatório</button>
+      <button class="hbtn" id="llock">🔓 Travar</button>
+      <button class="hbtn" id="lreset">Resetar</button>
+      <button class="hbtn" id="lkick">Expulsar</button>
+    </div>
+    <div id="lcols" class="cols3">
+      <div class="colw"><div class="colhd"><button class="hbtn tm" id="lhr">Vermelho</button><button class="hbtn sq" id="larR">▶</button></div><div id="lr" class="lst"></div></div>
+      <div class="colw"><div class="colhd"><button class="hbtn tm" id="lhs">Espectadores</button></div><div id="ls" class="lst"></div></div>
+      <div class="colw"><div class="colhd"><button class="hbtn sq" id="larL">◀</button><button class="hbtn tm" id="lhb">Azul</button></div><div id="lb" class="lst"></div></div>
+    </div>
   </div>
-  <p id="linfo"></p>
+  <div id="lset" class="hxset">
+    <label>Tempo (min) <input id="lmin" type="number" min="0.5" max="15" step="0.5"></label>
+    <label>Limite de gols <input id="lgol" type="number" min="0" max="15" step="1"></label>
+    <span>Mapa: <b id="lmap"></b></span><button class="hbtn sm" id="lpick">Escolher</button>
+  </div>
+  <div id="lchatbox" class="lchat"><div id="lmsgs"></div><input id="lcin" type="text" maxlength="80" placeholder="Escreva uma mensagem e aperte Enter" autocomplete="off"></div>
   <p id="lmsg"></p>
-  <button id="lstart">Iniciar partida</button>
+  <button class="hbtn big pri" id="lstart">▶ Iniciar partida</button>
 </div>
 <div class="stage"><canvas id="c"></canvas>
   <div id="chat"><div id="msgs"></div><input id="cin" type="text" maxlength="80" placeholder="Mensagem (Enter envia, Esc fecha)" autocomplete="off" hidden></div>
@@ -659,6 +697,7 @@ $('nick').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 $('go').onclick=()=>{
   nick=($('nick').value.trim()||'Jogador').slice(0,12);
   showScreen('s2'); $('hi').textContent='Olá, '+nick+'!'; listRooms();
+  if(pendingJoin){const c=pendingJoin; pendingJoin=null; start(c,false)}   // veio por um link de convite
   if(typeof Peer==='undefined')$('rmsg').textContent='Não foi possível carregar o módulo online. Você ainda pode jogar offline.';
 };
 $('sair').onclick=()=>leave();
@@ -666,7 +705,7 @@ $('sair').onclick=()=>leave();
 function start(code,host,title,pass){
   if(typeof Peer==='undefined'){$('rmsg').textContent='Módulo online indisponível.';return}
   $('rmsg').textContent='Conectando...';
-  net={code,host,title,pass:(host&&pass)?String(pass).slice(0,12):'',myPw:(!host&&pass)?String(pass).slice(0,12):'',conns:{},order:[],team:{},banned:new Set(),uid:{},seq:1,avd:{},avRR:0,chatT:{},seen:{},nicks:{},inp:{},me:null,st:null,f:0,t:0,ok:false,conn:null};
+  net={code,host,title,pass:(host&&pass)?String(pass).slice(0,12):'',myPw:(!host&&pass)?String(pass).slice(0,12):'',conns:{},order:[],team:{},banned:new Set(),uid:{},seq:1,avd:{},avRR:0,chatT:{},seen:{},locked:false,nicks:{},inp:{},me:null,st:null,f:0,t:0,ok:false,conn:null};
   const mine=net, pr=peer=host?new Peer(PRE+code):new Peer();
   pr.on('error',e=>{
     const leve=['network','socket-error','socket-closed','disconnected','server-error'].includes(e.type);
@@ -684,7 +723,7 @@ function start(code,host,title,pass){
       const c=net.conn=pr.connect(PRE+code,{reliable:false});   // sem espera de reenvio: melhor para jogo
       c.on('open',()=>{net.ok=true; net.lastT=performance.now(); sayHi(c); net.avT=setInterval(()=>{if(!net||net.avok){clearInterval(net&&net.avT);return} sayHi(c)},2000); ready()});   // repete o 'oi' (com a foto) até o anfitrião confirmar
       c.on('data',d=>{if(!net||!d)return; net.lastT=performance.now(); if(d.t==='kick'){leave('Você foi expulso da sala pelo anfitrião.'); return}
-      if(d.t==='deny'){leave('Senha incorreta, ou a sala tem senha. Entre pela lista de salas e digite a senha.'); return}
+      if(d.t==='deny'){leave(d.r==='lock'?'A sala está trancada.':'Senha incorreta, ou a sala tem senha. Entre pela lista de salas e digite a senha.'); return}
       if(d.t==='avok'){net.avok=true; if(myImg)AVT[d.u|0]=myImg; return}
       if(d.t==='av'){const u=d.u|0; if(u>0&&validAv(d.img)&&AVD[u]!==d.img){AVD[u]=d.img; const im=new Image(); im.src=d.img; AVT[u]=im} return}
       if(d.t==='chat')addChat(String(d.n||'').slice(0,12),String(d.m||'').slice(0,80)); else net.st=d});
@@ -702,6 +741,7 @@ function start(code,host,title,pass){
         const nk=String(d.nick||'Jogador').slice(0,12);
         if(net.banned.has(nk.toLowerCase())){try{c.send({t:'kick'})}catch(e){} setTimeout(()=>{try{c.close()}catch(e){}},300); return}   // apelido expulso não volta
         if(net.pass&&String(d.pw||'')!==net.pass){try{c.send({t:'deny'})}catch(e){} setTimeout(()=>{try{c.close()}catch(e){}},300); return}   // senha da sala
+        if(net.locked&&!net.uid[c.peer]){try{c.send({t:'deny',r:'lock'})}catch(e){} setTimeout(()=>{try{c.close()}catch(e){}},300); return}   // sala trancada
         const novo=!net.uid[c.peer]; net.nicks[c.peer]=nk;
         if(novo){net.uid[c.peer]=++net.seq; chatAll('Sala',nk+' entrou')}
         if(validAv(d.av)&&net.avd[net.uid[c.peer]]!==d.av)setAv(net.uid[c.peer],d.av);
@@ -725,7 +765,7 @@ function leave(msg){
   if(old){clearInterval(old.avT); if(old.host){clearInterval(old.hb); dbDel(old.code)}}
   if(pr){try{pr.destroy()}catch(e){}}
   holdMsg=msg||''; holdT=performance.now();
-  $('modo').hidden=false; $('ajustes').hidden=false; $('chatb').hidden=true; $('novo').hidden=false; $('parar').hidden=true; $('msgs').textContent=''; closeChat(); setMap(+$('mapa').value); paused=false; setModo(); phase='playing';
+  $('modo').hidden=false; $('ajustes').hidden=false; $('chatb').hidden=true; $('novo').hidden=false; $('parar').hidden=true; $('msgs').textContent=''; $('lmsgs').textContent=''; closeChat(); setMap(+$('mapa').value); paused=false; setModo(); phase='playing';
   build(teamN); restart(); view(false);
   showScreen(eraOnline?'s2':'off');   // volta para a tela de onde o jogador veio
   $('rmsg').textContent=msg||'';
@@ -745,7 +785,7 @@ function snap(){
   p.forEach(o=>{o.nick=(o.peer&&net.nicks[o.peer])||''; o.uid=(o.peer&&net.uid[o.peer])||0});
   return {p:p.map(o=>[Math.round(o.x),Math.round(o.y),o.kick?1:0,o.team,o.human?1:0,o.nick,o.flash|0,o.uid|0,fxMask(o)]),
           b:[Math.round(ball.x),Math.round(ball.y)], s:score, w:winner, g:pause>0?1:0, c:[psz,ball.r,GH,GD], m:mapIdx, gi:(pause>0&&goalInfo)?[goalInfo.team,goalInfo.nick,goalInfo.og?1:0]:0, kk:kicks, tn:TN, pw:pw?[Math.round(pw.x),Math.round(pw.y),pw.type]:0, pm:pwMsgT>0?pwMsg:'', sd:mapSeed, mt:mapT, k:[COL.t[0],COL.t[1],COL.b[0]||COL.t[0],COL.b[1]||COL.t[1]], f:(ball.fd?-1:1)*(ball.flash|0),
-          ph:phase==='lobby'?0:phase==='ended'?2:1, t:Math.ceil(timeLeft), cf:[cfg.mins,cfg.slimit], L:phase==='playing'?0:lnames()};
+          ph:phase==='lobby'?0:phase==='ended'?2:1, t:Math.ceil(timeLeft), cf:[cfg.mins,cfg.slimit,net.title||'',net.locked?1:0], L:phase==='playing'?0:lnames()};
 }
 // os outros jogadores só desenham o que o anfitrião enviou
 function applySt(){
@@ -804,6 +844,7 @@ if(matchMedia('(pointer:coarse)').matches)$('pad').hidden=false;   // o painel '
 
 // ---- 11. Chat: Enter abre, Enter envia, Esc fecha (o anfitrião repassa as mensagens) ----
 function addChat(n,m){
+  lobbyChatLine(n,m);
   const d=document.createElement('div'); d.textContent=n+': '+m;   // textContent: texto dos outros nunca vira HTML
   const box=$('msgs'); box.append(d);
   while(box.children.length>6)box.firstChild.remove();
@@ -815,6 +856,7 @@ function chatAll(n,m){
 }
 function openChat(){
   if(!net)return;
+  if(phase==='lobby'){$('lcin').focus(); return}   // na sala o chat fica dentro do painel
   const i=$('cin'); i.hidden=false; i.value='';
   for(const k in keys)keys[k]=false; tch.dx=tch.dy=0;   // solta as teclas do jogo
   i.focus();
@@ -845,7 +887,7 @@ async function dbDel(code){
 }
 // o anfitrião "dá sinal de vida" a cada 10 s; salas sem sinal somem da lista
 function beat(){
-  if(net&&net.host)dbPut(net.code,{name:net.title||'Sala',host:nick,n:Math.max(net.order.length,1),ph:phase==='playing'?1:0,pw:net.pass?1:0,t:Date.now()});
+  if(net&&net.host)dbPut(net.code,{name:net.title||'Sala',host:nick,n:Math.max(net.order.length,1),ph:phase==='playing'?1:0,pw:net.pass?1:0,lk:net.locked?1:0,t:Date.now()});
 }
 setInterval(listRooms,4000);
 // fechar a página: sai da sala na hora (o anfitrião sai e a sala fecha)
@@ -867,16 +909,15 @@ $('mapa').onchange=()=>{setMap(+$('mapa').value); restart()};
 function endMatch(){winner=score[0]>score[1]?0:score[1]>score[0]?1:2; phase='ended'; sfx('end')}   // 2 = empate
 function computeL(){   // quem está em cada coluna (só o anfitrião sabe os ids)
   const L={r:[],s:[],b:[]};
-  net.order.forEach(id=>{(net.team[id]===0?L.r:net.team[id]===1?L.b:L.s).push([id,net.nicks[id]||'Jogador'])});
+  net.order.forEach(id=>{(net.team[id]===0?L.r:net.team[id]===1?L.b:L.s).push([id,net.nicks[id]||'Jogador',(net.uid&&net.uid[id])||0])});
   return L;
 }
-function lnames(){const L=computeL(), f=x=>(x[0]===net.me?'★ ':'')+x[1]; return {r:L.r.map(f),s:L.s.map(f),b:L.b.map(f)}}   // ★ = anfitrião
+function lnames(){const L=computeL(), f=x=>[(x[0]===net.me?'★ ':'')+x[1],x[2]]; return {r:L.r.map(f),s:L.s.map(f),b:L.b.map(f)}}   // ★ = anfitrião
 function startMatch(){phase='playing'; restart(); build(teamN); reset(); beat()}
 function backToLobby(){phase='lobby'; restart(); build(teamN); reset(); beat()}
 const canEdit=()=>net&&net.host&&phase==='lobby';
 function setTeam(id,t){if(!canEdit()||!id)return; net.team[id]=t; build(teamN); reset()}
 let sel=null, lsig='';
-document.querySelectorAll('#lbh [data-t]').forEach(b=>{b.onclick=()=>setTeam(sel,+b.dataset.t)});
 $('lauto').onclick=()=>{   // distribui os espectadores entre os dois times
   if(!canEdit())return;
   const c=[0,0]; net.order.forEach(id=>{if(net.team[id]===0||net.team[id]===1)c[net.team[id]]++});
@@ -907,33 +948,42 @@ $('lkick').onclick=()=>{if(canEdit()&&sel&&sel!==net.me&&net.conns[sel])kickPeer
 $('parar').onclick=()=>{if(net&&net.host)backToLobby()};
 function fillList(el,arr,click){
   el.textContent=''; el.className='lst'+(click?' h':'');
-  arr.forEach(([id,n])=>{
-    const d=document.createElement('div'); d.textContent=n;
+  arr.forEach(([id,n,u])=>{
+    const d=document.createElement('div'), im=u?AVT[u]:null;
+    if(im&&im.src){const a=document.createElement('img'); a.src=im.src; a.className='lav'; a.alt=''; d.append(a)}   // foto do jogador
+    const sp=document.createElement('span'); sp.textContent=n; d.append(sp);
     if(click&&id){d.onclick=()=>{sel=id; lsig=''}; if(id===sel)d.className='on'}
     el.append(d);
   });
 }
 function lobbyUpdate(){
   const box=$('lobby'), show=net?phase!=='playing':phase==='ended';
-  box.hidden=!show; if(!show)return;
+  box.hidden=!show; $('game').classList.toggle('inlobby',!!net&&phase==='lobby');   // na sala o campo some e o painel ocupa a tela
+  if(!show)return;
   const host=!net||net.host, lob=phase==='lobby';
   let L=null;
   if(net){
-    if(net.host){L=computeL(); ['r','s','b'].forEach(k=>{L[k]=L[k].map(([id,n])=>[id,(id===net.me?'★ ':'')+n+(id===net.me?' (você)':'')])})}
-    else if(net.L){const m=n=>[null,String(n)+(String(n).replace('★ ','')===nick?' (você)':'')]; L={r:net.L.r.map(m),s:net.L.s.map(m),b:net.L.b.map(m)}}
+    if(net.host){L=computeL(); ['r','s','b'].forEach(k=>{L[k]=L[k].map(([id,n,u])=>[id,(id===net.me?'★ ':'')+n+(id===net.me?' (você)':''),u])})}
+    else if(net.L){const m=a=>{const n=String(a[0]); return [null,n+(n.replace('★ ','')===nick?' (você)':''),a[1]|0]}; L={r:net.L.r.map(m),s:net.L.s.map(m),b:net.L.b.map(m)}}
   }
-  const cf=net&&!net.host?net.cf:[cfg.mins,cfg.slimit];
-  const sig=JSON.stringify([phase,winner,score,L,sel,cf,mapIdx,host,TN,kicks]);
+  const cf=(net&&!net.host)?(net.cf||[cfg.mins,cfg.slimit,'',0]):[cfg.mins,cfg.slimit,net?net.title:'',net&&net.locked?1:0];
+  const sig=JSON.stringify([phase,winner,score,L,sel,cf,mapIdx,host,TN,kicks,Object.keys(AVT).length]);
   if(sig===lsig)return; lsig=sig;
   const res=winner===2?'Empate':(winner===0||winner===1)?TN[winner]+' venceu':'';
-  $('lbt').textContent=phase==='ended'?'Fim de jogo: '+res+' ('+score[0]+' x '+score[1]+') · chutes '+kicks[0]+' x '+kicks[1]:'Sala '+(net?net.code:'')+((net&&net.title)?' · '+net.title:'');
+  $('lbt').textContent=phase==='ended'?'Fim de jogo: '+res+' ('+score[0]+' x '+score[1]+') · chutes '+kicks[0]+' x '+kicks[1]:((cf[2]||'Sala')+(cf[3]?' 🔒':''));
   $('lcols').hidden=!L;
-  $('lh0').textContent=TN[0]+(L?' ('+L.r.length+')':''); $('lh1').textContent=TN[1]+(L?' ('+L.b.length+')':'');
+  $('lhr').textContent=TN[0]+(L?' ('+L.r.length+')':''); $('lhb').textContent=TN[1]+(L?' ('+L.b.length+')':''); $('lhs').textContent='Espectadores'+(L?' ('+L.s.length+')':'');
   if(L){const ed=host&&lob; fillList($('lr'),L.r,ed); fillList($('ls'),L.s,ed); fillList($('lb'),L.b,ed)}
+  ['lhr','lhs','lhb','larR','larL'].forEach(id=>{$(id).disabled=!(host&&lob)});
   $('lbh').hidden=!(net&&net.host&&lob);
-  $('linfo').textContent=cf?'Tempo: '+cf[0]+' min · Limite de gols: '+(cf[1]||'sem limite')+' · Mapa: '+MAPS[mapIdx].n:'';
+  $('llock').textContent=(net&&net.locked)?'🔒 Destravar':'🔓 Travar';
+  $('llink').hidden=!net; $('lchatbox').hidden=!net;
+  $('lset').hidden=!lob;
+  const setv=(el,v)=>{if(document.activeElement!==el)el.value=v}; setv($('lmin'),cf[0]); setv($('lgol'),cf[1]);
+  $('lmin').disabled=!(host&&lob); $('lgol').disabled=!(host&&lob);
+  $('lmap').textContent=MAPS[mapIdx].n; $('lpick').hidden=!(host&&lob);
   $('lstart').hidden=!host;
-  $('lstart').textContent=lob?'Iniciar partida':(net?'Voltar para a sala':'Jogar de novo');
+  $('lstart').textContent=lob?'▶ Iniciar partida':(net?'↩ Voltar para a sala':'▶ Jogar de novo');
   $('lmsg').textContent=host?(lob?'Clique num nome e use os botões para mudar de equipe.':''):(lob?'Aguardando o anfitrião iniciar a partida...':'Aguardando o anfitrião voltar para a sala...');
 }
 // ---- 15. IA dos bots: rede neural que copia o bot clássico e depois melhora jogando ----
@@ -1449,7 +1499,7 @@ function renderRooms(msg){
   const vis=rooms.filter(r=>(fl.pw||!r.pw)&&(fl.full||r.n<16)&&(fl.play||!r.ph)).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
   vis.forEach(r=>{
     const row=document.createElement('div'); row.className='rrow'+(r.code===selRoom?' sel':'');
-    [r.name,r.n+'/16',r.pw?'Sim':'Não',r.ph?'Em partida':'Aguardando'].forEach(t=>{const c=document.createElement('span'); c.textContent=t; row.append(c)});
+    [r.name,r.n+'/16',r.pw?'Sim':'Não',r.lk?'Trancada':(r.ph?'Em partida':'Aguardando')].forEach(t=>{const c=document.createElement('span'); c.textContent=t; row.append(c)});
     row.onclick=()=>{selRoom=r.code; renderRooms($('rmsg').textContent)};
     row.ondblclick=()=>tryJoin(r);   // dois cliques entram na sala
     box.append(row);
@@ -1468,13 +1518,14 @@ async function listRooms(){
     if(net)return;
     const now=Date.now();
     rooms=Object.entries(d).filter(([k,v])=>v&&now-v.t<45000).map(([k,v])=>({
-      code:String(k).replace(/[^A-Za-z0-9]/g,''), name:String(v.name||'Sala').slice(0,16), n:Math.max(1,+v.n||1), ph:!!v.ph, pw:!!v.pw}));
+      code:String(k).replace(/[^A-Za-z0-9]/g,''), name:String(v.name||'Sala').slice(0,16), n:Math.max(1,+v.n||1), ph:!!v.ph, pw:!!v.pw, lk:!!v.lk}));
     if(selRoom&&!rooms.some(r=>r.code===selRoom))selRoom=null;
     renderRooms('');
   }catch(e){renderRooms('Não consegui carregar a lista de salas.')}
   finally{clearTimeout(to); listing=false}
 }
 function tryJoin(r){
+  if(r.lk){$('rmsg').textContent='Essa sala está trancada.'; return}
   if(r.n>=16){$('rmsg').textContent='Essa sala está cheia.'; return}
   if(r.pw){pendRoom=r; $('ptitle').textContent='A sala "'+r.name+'" tem senha'; $('ppass').value=''; $('pmodal').hidden=false; $('ppass').focus()}
   else start(r.code,false);
@@ -1494,6 +1545,44 @@ $('rctrl').onclick=openKeys;
 $('rnick').onclick=()=>{$('nick').value=nick; showScreen('s1')};
 $('jn').onclick=()=>{const c=$('rcode').value.toUpperCase().replace(/[^A-Z0-9]/g,''); if(c)start(c,false)};
 [['fPw','pw'],['fFull','full'],['fPlay','play']].forEach(([id,k])=>{$(id).onclick=()=>{fl[k]=!fl[k]; $(id).classList.toggle('on',fl[k]); renderRooms($('rmsg').textContent)}});
+// ---- 25. Sala no estilo do Haxball: chat, link, trava, escolha de mapa ----
+let pendingJoin=null;
+function lobbyChatLine(n,m){
+  const l=document.createElement('div'); l.textContent=n+': '+m;
+  const b=$('lmsgs'); b.append(l); while(b.children.length>40)b.firstChild.remove(); b.scrollTop=b.scrollHeight;
+}
+$('lcin').onkeydown=e=>{if(e.key==='Enter'){sendChat($('lcin').value); $('lcin').value=''}};
+// os botões com o nome das colunas levam o jogador selecionado para lá; as setas empurram uma coluna por vez
+$('lhr').onclick=()=>setTeam(sel,0);
+$('lhs').onclick=()=>setTeam(sel,-1);
+$('lhb').onclick=()=>setTeam(sel,1);
+$('larR').onclick=()=>{if(net)setTeam(sel,net.team[sel]===0?-1:1)};   // ▶ vermelho→espectadores→azul
+$('larL').onclick=()=>{if(net)setTeam(sel,net.team[sel]===1?-1:0)};   // ◀ azul→espectadores→vermelho
+$('llock').onclick=()=>{if(!(net&&net.host))return; net.locked=!net.locked; lsig=''; beat()};   // sala trancada: ninguém novo entra
+$('llink').onclick=async()=>{
+  if(!net)return;
+  const url=location.origin+location.pathname+'#sala='+net.code; let ok=false;
+  try{await navigator.clipboard.writeText(url); ok=true}catch(e){}
+  $('lmsg').textContent=ok?'Link copiado! Quem abrir entra na sala (se ela tiver senha, entre pela lista de salas).':'Copie o link: '+url;
+};
+$('lleave').onclick=()=>leave();
+$('lctrl').onclick=openKeys;
+function openMaps(){
+  const box=$('maplist'); box.textContent='';
+  MAPS.forEach((m,i)=>{
+    const b=document.createElement('button'); b.className='hbtn'+(i===mapIdx?' grey':''); b.textContent=m.n;
+    b.onclick=()=>{if(net&&!net.host)return; $('mapa').value=i; setMap(i); restart(); $('mapmodal').hidden=true; lsig=''};
+    box.append(b);
+  });
+  $('mapmodal').hidden=false;
+}
+$('lpick').onclick=openMaps;
+$('mclose').onclick=()=>{$('mapmodal').hidden=true};
+// tempo e limite de gols da sala usam os mesmos controles do painel de Ajustes
+$('lmin').oninput=()=>{const v=parseFloat($('lmin').value); if(v>0&&canEdit()){const r=$('mins'); r.value=v; r.dispatchEvent(new Event('input'))}};
+$('lgol').oninput=()=>{const v=parseFloat($('lgol').value); if(v>=0&&canEdit()){const r=$('slimit'); r.value=v; r.dispatchEvent(new Event('input'))}};
+// link de convite: abrir o jogo com #sala=CODIGO leva direto à sala depois de digitar o apelido
+try{const mh=(location.hash||'').match(/^#sala=([A-Za-z0-9]{3,10})$/); if(mh){pendingJoin=mh[1].toUpperCase(); showScreen('s1'); $('s1msg').textContent='Digite seu apelido para entrar na sala '+pendingJoin+'.'}}catch(e){}
 build(1);setModo();reset();
 let accT=0, lastF=performance.now();
 (function loop(){
